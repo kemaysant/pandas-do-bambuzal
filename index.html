@@ -11559,7 +11559,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix55';
+window.TP_BUILD = '2026-11-29fix56';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -15560,6 +15560,7 @@ async function loadHomeNews() {
         const preview = raw.length > 170 ? raw.slice(0,170).replace(/\s+\S*$/,'') + '…' : raw;
         const title = n.title || '';
         return `<a class="tpnw-it" href="${esc(n.url||'https://www.tibia.com/news/?subtopic=latestnews')}" target="_blank" rel="noopener">
+          ${n.img ? `<div class="tpnw-thumb"><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : ''}
           <div class="tpnw-meta"><span class="news-tag">${catIcon[n.category]||''} ${typeLabel[n.type]||'Notícia'}</span><span>${fmtDate(n.date)}</span></div>
           ${title ? `<h4>${esc(title)}</h4>` : ''}
           ${preview ? `<p>${esc(preview)}</p>` : ''}
@@ -15579,6 +15580,7 @@ async function loadHomeNews() {
           return {
             ...n,
             title:   entry?.title || n.news?.split('!')[0] || '',
+            img:     ((entry?.content_html || '').match(/<img[^>]+src="(https:\/\/static\.tibia\.com\/[^"]+)"/) || [])[1] || '',
             content: (entry?.content || '').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0, 200)
           };
         } catch(e) { return n; }
@@ -16607,6 +16609,8 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .tpnw-src{display:inline-flex;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
 .tpnw-src button{border:0;background:none;color:var(--ink-3);font:600 .76rem Inter,sans-serif;padding:6px 11px;border-radius:7px;cursor:pointer}
 .tpnw-src button.on{background:var(--bamboo);color:#fff}
+.tpnw-thumb{margin:-14px -16px 4px;height:130px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a2440,#15131d);border-radius:14px 14px 0 0}
+.tpnw-thumb img{max-height:110px;max-width:85%;object-fit:contain;image-rendering:auto}
 .tpnw-img{width:calc(100% + 32px);margin:-14px -16px 4px;height:130px;object-fit:cover;border-radius:14px 14px 0 0;background:var(--bg-3,#23212f)}
 .tpnw-pane>.tpnw-all{display:inline-block;margin-top:10px}
 .tpnw-it{overflow:hidden}
