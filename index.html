@@ -6338,202 +6338,87 @@ PlayerName (Leader)
 
   <!-- ─── EXERCISE WEAPONS CALCULATOR ─── -->
   <section class="page-section" id="exercisecalc">
-    <h2 class="sec-title">Exercise Weapons</h2>
-    <p class="sec-sub">Calcule quantas armas, o custo e o tempo para avançar de skill com Exercise Dummies.</p>
+    <div class="ew2-hd">
+      <div>
+        <h2 class="sec-title">Exercise Weapons</h2>
+        <p class="sec-sub">Quantas armas, quanto custa e quanto tempo para subir skill com exercise.</p>
+      </div>
+      <button class="ew2-btn" type="button" onclick="ewCopyLink(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Copiar link desta conta</span></button>
+    </div>
 
-    <div class="ew-layout">
-
-      <!-- ══ COLUNA ESQUERDA — Personagem ══ -->
-      <div class="ew-col-left">
-
-        <!-- Card Personagem -->
-        <div class="card ew-card">
-          <div class="ew-section-header">PERSONAGEM</div>
-
-          <!-- Vocação -->
-          <div class="ew-field-label">Vocação</div>
-          <div class="ew-voc-grid" id="ew-voc-chips">
-            <button class="ew-voc-btn" data-voc="knight"   onclick="ewSetVoc(this)">🛡️ Knight</button>
-            <button class="ew-voc-btn" data-voc="paladin"  onclick="ewSetVoc(this)">🏹 Paladin</button>
-            <button class="ew-voc-btn ew-voc-active" data-voc="sorcerer" onclick="ewSetVoc(this)">🔥 Sorcerer</button>
-            <button class="ew-voc-btn" data-voc="druid"    onclick="ewSetVoc(this)">🌿 Druid</button>
-            <button class="ew-voc-btn" data-voc="monk"     onclick="ewSetVoc(this)">🥋 Monk</button>
-          </div>
-
-          <!-- Skill -->
-          <div class="ew-field-label" style="margin-top:1rem">Skill</div>
-          <div class="ew-chip-row" id="ew-skill-chips">
-            <button class="ew-chip" data-sk="melee"  onclick="ewSetSkill(this)">⚔️ Axe/Club/Sword</button>
-            <button class="ew-chip" data-sk="dist"   onclick="ewSetSkill(this)">🎯 Distance</button>
-            <button class="ew-chip ew-chip-active" data-sk="ml" onclick="ewSetSkill(this)">🔮 ML</button>
-            <button class="ew-chip" data-sk="shield" onclick="ewSetSkill(this)">🛡 Shield</button>
-            <button class="ew-chip" data-sk="fist"   onclick="ewSetSkill(this)">👊 Fist</button>
-          </div>
-
-          <!-- Skill atual/desejado -->
-          <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;margin-top:1rem">
-            <div>
-              <div class="ew-field-label">Skill atual</div>
-              <input type="number" class="tool-input" id="ew-current" min="0" max="200" value="97" oninput="ewCalc()" style="width:100%">
-            </div>
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="color:var(--muted);margin-top:20px"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-            <div>
-              <div class="ew-field-label">Skill desejado</div>
-              <input type="number" class="tool-input" id="ew-target" min="0" max="200" value="100" oninput="ewCalc()" style="width:100%">
-            </div>
-          </div>
-
-          <!-- % restante -->
-          <div style="margin-top:1rem">
-            <div class="ew-field-label">% restante <strong id="ew-pct-display" style="color:var(--ink)">59,8</strong></div>
-            <input type="range" id="ew-pct-range" min="0" max="99.9" step="0.1" value="59.8"
-                   oninput="ewSyncPct(this.value)" style="width:100%;accent-color:var(--accent);margin:.35rem 0">
-            <input type="number" class="tool-input" id="ew-pct" min="0" max="99.9" step="0.1" value="59.8"
-                   oninput="ewSyncPct(this.value)" style="width:80px;text-align:right">
-          </div>
-
-          <!-- Loyalty slider -->
-          <div style="margin-top:1rem">
-            <div class="ew-field-label" style="display:flex;justify-content:space-between">
-              <span>Loyalty</span>
-              <span id="ew-loyalty-label" style="color:var(--ink);font-weight:600">360 Pontos</span>
-            </div>
-            <input type="range" id="ew-loyalty-range" min="0" max="10" step="1" value="1"
-                   oninput="ewSyncLoyalty(this.value)" style="width:100%;accent-color:#e07050;margin:.35rem 0">
-            <div class="ew-loyalty-ticks">
-              <span>None</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span><span>25%</span>
-              <span>30%</span><span>35%</span><span>40%</span><span>45%</span><span>50%</span>
-            </div>
-          </div>
-        </div><!-- /card personagem -->
-
-        <!-- Card Extra: checkboxes + cargas -->
-        <div class="card ew-card" style="margin-top:.75rem">
-          <div class="ew-check-row">
-            <div class="ew-checks-col">
-              <label class="ew-check-label">
-                <input type="checkbox" id="ew-dummy" onchange="ewCalc()" checked>
-                <span class="ew-check-box"></span>
-                Exercise Dummy
-              </label>
-              <label class="ew-check-label" style="margin-top:.5rem">
-                <input type="checkbox" id="ew-double" onchange="ewCalc()">
-                <span class="ew-check-box"></span>
-                Double Event
-              </label>
-            </div>
-            <div class="ew-cargas-col">
-              <div class="ew-field-label">Cargas</div>
-              <select class="tool-select" id="ew-mode" onchange="ewCalc()" style="width:100%">
-                <option value="auto">Auto</option>
-                <option value="lasting">Lasting (14.400)</option>
-                <option value="durable">Durable (1.800)</option>
-                <option value="regular">Regular (500)</option>
-              </select>
-            </div>
-          </div>
+    <div class="ew2-grid">
+      <div class="ew2-box">
+        <div class="ew2-lab">Vocação</div>
+        <div class="ew2-seg" id="ew-voc-chips">
+          <button type="button" class="ew-voc-btn" data-voc="knight" onclick="ewSetVoc(this)">Knight</button>
+          <button type="button" class="ew-voc-btn" data-voc="paladin" onclick="ewSetVoc(this)">Paladin</button>
+          <button type="button" class="ew-voc-btn ew-voc-active" data-voc="sorcerer" onclick="ewSetVoc(this)">Sorcerer</button>
+          <button type="button" class="ew-voc-btn" data-voc="druid" onclick="ewSetVoc(this)">Druid</button>
+          <button type="button" class="ew-voc-btn" data-voc="monk" onclick="ewSetVoc(this)">Monk</button>
+        </div>
+        <div class="ew2-lab">Skill</div>
+        <div class="ew2-seg" id="ew-skill-chips">
+          <button type="button" class="ew-chip" data-sk="melee" onclick="ewSetSkill(this)">Axe/Club/Sword</button>
+          <button type="button" class="ew-chip" data-sk="dist" onclick="ewSetSkill(this)">Distance</button>
+          <button type="button" class="ew-chip ew-chip-active" data-sk="ml" onclick="ewSetSkill(this)">Magic Level</button>
+          <button type="button" class="ew-chip" data-sk="shield" onclick="ewSetSkill(this)">Shield</button>
+          <button type="button" class="ew-chip" data-sk="fist" onclick="ewSetSkill(this)">Fist</button>
         </div>
 
-      </div><!-- /col-left -->
-
-      <!-- ══ COLUNA DIREITA — Resultados ══ -->
-      <div class="ew-col-right">
-
-        <!-- Erro -->
-        <div id="ew-error" style="display:none;background:var(--red-pale);border:1px solid rgba(232,112,112,.2);border-radius:8px;padding:.85rem 1.1rem;font-size:.85rem;color:var(--red);margin-bottom:.75rem"></div>
-
-        <!-- Card Preços -->
-        <div class="card ew-card">
-          <div class="ew-section-header" style="display:flex;justify-content:space-between;align-items:center">
-            <span>PREÇOS</span>
-            <span style="font-size:.7rem;color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none">⊕ Gentebra</span>
-          </div>
-          <div class="ew-price-row">
-            <!-- NPC -->
-            <div class="ew-price-box" id="ew-npc-box">
-              <div class="ew-price-tag" id="ew-npc-best" style="display:none">MELHOR PREÇO</div>
-              <div class="ew-price-box-label">NPC</div>
-              <div class="ew-price-vals">
-                <span class="ew-price-pill ew-pill-gold" id="ew-npc-gold">—</span>
-              </div>
-            </div>
-            <!-- Store -->
-            <div class="ew-price-box" id="ew-store-box">
-              <div class="ew-price-tag" id="ew-store-best" style="display:none">MELHOR PREÇO</div>
-              <div class="ew-price-box-label">STORE</div>
-              <div class="ew-price-vals">
-                <span class="ew-price-pill ew-pill-tc" id="ew-store-tc">—</span>
-              </div>
-            </div>
-          </div>
+        <div class="ew2-row">
+          <label><span class="ew2-lab">Skill atual</span><input type="number" class="ew2-num" id="ew-current" min="0" max="200" value="97" oninput="ewCalc()"></label>
+          <span class="ew2-arrow" aria-hidden="true">→</span>
+          <label><span class="ew2-lab">Skill desejado</span><input type="number" class="ew2-num" id="ew-target" min="0" max="200" value="100" oninput="ewCalc()"></label>
         </div>
 
-        <!-- Card Weapons -->
-        <div class="card ew-card" style="margin-top:.75rem">
-          <div class="ew-section-header">WEAPONS</div>
-          <div class="ew-weapon-row" id="ew-weapon-row">
-            <div class="ew-weapon-pill" id="ew-lasting-pill">
-              <span class="ew-weapon-badge" id="ew-lasting-cnt">—</span>
-              <img loading="lazy" decoding="async" id="ew-weapon-img-lasting" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgo8IS0tIEF1cmEvYnJpbGhvIGFvIHJlZG9yIGRhIHBvbnRhIC0tPgo8cmVjdCB4PSIyNSIgeT0iMSIgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC4xNSIvPgo8cmVjdCB4PSIyMyIgeT0iMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iI2UwYzBmZiIgb3BhY2l0eT0iMC4zIi8+CjwhLS0gUG9udGEgZG91cmFkYSBicmlsaGFudGUgLS0+CjxyZWN0IHg9IjI3IiB5PSIxIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZmZmFhIi8+CjxyZWN0IHg9IjI1IiB5PSIxIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZlMDYwIi8+CjxyZWN0IHg9IjI1IiB5PSIzIiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZjYzIwIi8+CjxyZWN0IHg9IjIzIiB5PSIzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZhYTAwIi8+CjwhLS0gQ29ycG8gcm94byBpbnRlbnNvIOKAlCBkaWFnb25hbCB0b3AtcmlnaHQgdG8gYm90dG9tLWxlZnQgLS0+CjxyZWN0IHg9IjIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZGQ4OGZmIi8+CjxyZWN0IHg9IjIxIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjY2M2NmVlIi8+CjxyZWN0IHg9IjIxIiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYmI0NGRkIi8+CjxyZWN0IHg9IjE5IiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjY2M2NmVlIi8+CjxyZWN0IHg9IjE5IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYWEzM2NjIi8+CjxyZWN0IHg9IjE3IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYmI0NGRkIi8+CjxyZWN0IHg9IjE3IiB5PSIxMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzk5MjJiYiIvPgo8cmVjdCB4PSIxNSIgeT0iMTEiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiNhYTMzY2MiLz4KPHJlY3QgeD0iMTUiIHk9IjEzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODgxMWFhIi8+CjxyZWN0IHg9IjEzIiB5PSIxMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzk5MjJiYiIvPgo8cmVjdCB4PSIxMyIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM3NzAwOTkiLz4KPHJlY3QgeD0iMTEiIHk9IjE1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODgxMWFhIi8+CjxyZWN0IHg9IjExIiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2MDA4OCIvPgo8cmVjdCB4PSI5IiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzc3MDA5OSIvPgo8cmVjdCB4PSI5IiB5PSIxOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzU1MDA3NyIvPgo8cmVjdCB4PSI3IiB5PSIxOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2MDA4OCIvPgo8cmVjdCB4PSI3IiB5PSIyMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzQ0MDA2NiIvPgo8cmVjdCB4PSI1IiB5PSIyMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzU1MDA3NyIvPgo8cmVjdCB4PSI1IiB5PSIyMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzMzMDA1NSIvPgo8cmVjdCB4PSIzIiB5PSIyMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzQ0MDA2NiIvPgo8IS0tIEJyaWxob3Mgbm8gY29ycG8gKGhpZ2hsaWdodHMgcm94b3MpIC0tPgo8cmVjdCB4PSIyMiIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZmY2NmZiIgb3BhY2l0eT0iMC44Ii8+CjxyZWN0IHg9IjE4IiB5PSIxMCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2VlY2NmZiIgb3BhY2l0eT0iMC42Ii8+CjxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2RkYWFmZiIgb3BhY2l0eT0iMC41Ii8+CjxyZWN0IHg9IjEwIiB5PSIxOCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2NjODhmZiIgb3BhY2l0eT0iMC40Ii8+CjwhLS0gQ2FibyBkb3VyYWRvIC0tPgo8cmVjdCB4PSIzIiB5PSIyNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iI2NjODgyMiIvPgo8cmVjdCB4PSIxIiB5PSIyNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iI2FhNjYxMSIvPgo8cmVjdCB4PSIxIiB5PSIyNyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iIzg4NTUwMCIvPgo8cmVjdCB4PSIzIiB5PSIyOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2NDQwMCIvPgo8L3N2Zz4=" alt="" style="width:20px;height:20px;vertical-align:middle;margin:0 3px;image-rendering:pixelated">
-              <span class="ew-weapon-name">Lasting</span>
-            </div>
-            <div class="ew-weapon-pill" id="ew-durable-pill">
-              <span class="ew-weapon-badge" id="ew-durable-cnt">—</span>
-              <img loading="lazy" decoding="async" id="ew-weapon-img-durable" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgo8IS0tIFBvbnRhIGRvdXJhZGEgLS0+CjxyZWN0IHg9IjI3IiB5PSIxIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZkZDYwIi8+CjxyZWN0IHg9IjI1IiB5PSIzIiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjZGRhYTEwIi8+CjxyZWN0IHg9IjIzIiB5PSIzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYmI4ODAwIi8+CjwhLS0gQ29ycG8gcm94byBtw6lkaW8gLS0+CjxyZWN0IHg9IjIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYWE2NmNjIi8+CjxyZWN0IHg9IjIxIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjOTk0NGJiIi8+CjxyZWN0IHg9IjIxIiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODgzM2FhIi8+CjxyZWN0IHg9IjE5IiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjOTk0NGJiIi8+CjxyZWN0IHg9IjE5IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNzcyMmEwIi8+CjxyZWN0IHg9IjE3IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODgzM2FhIi8+CjxyZWN0IHg9IjE3IiB5PSIxMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2MTE5MCIvPgo8cmVjdCB4PSIxNSIgeT0iMTEiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM3NzIyYTAiLz4KPHJlY3QgeD0iMTUiIHk9IjEzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNTUwMDgwIi8+CjxyZWN0IHg9IjEzIiB5PSIxMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2MTE5MCIvPgo8cmVjdCB4PSIxMyIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM0NDAwNzAiLz4KPHJlY3QgeD0iMTEiIHk9IjE1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNTUwMDgwIi8+CjxyZWN0IHg9IjExIiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzMzMDA2MCIvPgo8cmVjdCB4PSI5IiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzQ0MDA3MCIvPgo8cmVjdCB4PSI5IiB5PSIxOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA1MCIvPgo8cmVjdCB4PSI3IiB5PSIxOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzMzMDA2MCIvPgo8cmVjdCB4PSI3IiB5PSIyMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzExMDA0MCIvPgo8cmVjdCB4PSI1IiB5PSIyMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA1MCIvPgo8cmVjdCB4PSI1IiB5PSIyMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzExMDAzMCIvPgo8cmVjdCB4PSIzIiB5PSIyMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA0MCIvPgo8IS0tIEhpZ2hsaWdodCBzdWF2ZSAtLT4KPHJlY3QgeD0iMjIiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNkZGFhZmYiIG9wYWNpdHk9IjAuNSIvPgo8cmVjdCB4PSIxNiIgeT0iMTIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNjYzg4ZWUiIG9wYWNpdHk9IjAuMzUiLz4KPCEtLSBDYWJvIC0tPgo8cmVjdCB4PSIzIiB5PSIyNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzg4NjYxOCIvPgo8cmVjdCB4PSIxIiB5PSIyNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2NDQwMCIvPgo8cmVjdCB4PSIxIiB5PSIyNyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iIzU1MzMwMCIvPgo8L3N2Zz4=" alt="" style="width:20px;height:20px;vertical-align:middle;margin:0 3px;image-rendering:pixelated">
-              <span class="ew-weapon-name">Durable</span>
-            </div>
-            <div class="ew-weapon-pill" id="ew-regular-pill">
-              <span class="ew-weapon-badge" id="ew-regular-cnt">—</span>
-              <img loading="lazy" decoding="async" id="ew-weapon-img-regular" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgo8IS0tIFBvbnRhIHNpbXBsZXMgLS0+CjxyZWN0IHg9IjI3IiB5PSIzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjY2NhYTQwIi8+CjxyZWN0IHg9IjI1IiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYWE4ODIwIi8+CjxyZWN0IHg9IjIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODg2NjAwIi8+CjwhLS0gQ29ycG8gcm94byBlc2N1cm8vYsOhc2ljbyAtLT4KPHJlY3QgeD0iMjMiIHk9IjciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM3NzQ0YWEiLz4KPHJlY3QgeD0iMjEiIHk9IjciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM2NjMzOTkiLz4KPHJlY3QgeD0iMjEiIHk9IjkiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM1NTIyODgiLz4KPHJlY3QgeD0iMTkiIHk9IjkiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM2NjMzOTkiLz4KPHJlY3QgeD0iMTkiIHk9IjExIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNDQxMTc3Ii8+CjxyZWN0IHg9IjE3IiB5PSIxMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzU1MjI4OCIvPgo8cmVjdCB4PSIxNyIgeT0iMTMiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMzMzAwNjYiLz4KPHJlY3QgeD0iMTUiIHk9IjEzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNDQxMTc3Ii8+CjxyZWN0IHg9IjE1IiB5PSIxNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA1NSIvPgo8cmVjdCB4PSIxMyIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMzMzAwNjYiLz4KPHJlY3QgeD0iMTMiIHk9IjE3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjMTEwMDQ0Ii8+CjxyZWN0IHg9IjExIiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA1NSIvPgo8cmVjdCB4PSIxMSIgeT0iMTkiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMxMTAwMzMiLz4KPHJlY3QgeD0iOSIgeT0iMTkiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMxMTAwNDQiLz4KPHJlY3QgeD0iOSIgeT0iMjEiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMwODAwMjgiLz4KPHJlY3QgeD0iNyIgeT0iMjEiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMxMTAwMzMiLz4KPHJlY3QgeD0iNyIgeT0iMjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMwODAwMjAiLz4KPHJlY3QgeD0iNSIgeT0iMjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMwODAwMjgiLz4KPCEtLSBDYWJvIG3DrW5pbW8gLS0+CjxyZWN0IHg9IjUiIHk9IjI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNjY0NDAwIi8+CjxyZWN0IHg9IjMiIHk9IjI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNDQyMjAwIi8+CjxyZWN0IHg9IjMiIHk9IjI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjMzMxMTAwIi8+Cjwvc3ZnPg==" alt="" style="width:20px;height:20px;vertical-align:middle;margin:0 3px;image-rendering:pixelated">
-              <span class="ew-weapon-name">Regular</span>
-            </div>
+        <div class="ew2-lab"><label for="ew-pct-range">% que falta para o próximo</label><span class="ew2-pctin"><input type="number" id="ew-pct" min="0" max="99.9" step="0.1" value="59.8" oninput="ewSyncPct(this.value)" aria-label="% que falta">%</span></div>
+        <input type="range" class="ew2-range" id="ew-pct-range" min="0" max="99.9" step="0.1" value="59.8" oninput="ewSyncPct(this.value)">
+        <span id="ew-pct-display" hidden>59,8</span>
+        <div class="ew2-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+
+        <div class="ew2-lab"><label for="ew-loyalty-range">Loyalty</label><b id="ew-loyalty-label">360 Pontos</b></div>
+        <input type="range" class="ew2-range" id="ew-loyalty-range" min="0" max="10" step="1" value="1" oninput="ewSyncLoyalty(this.value)">
+        <div class="ew2-ticks ew-loyalty-ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45</span><span>50</span></div>
+
+        <div class="ew2-tog">
+          <label class="ew2-tg"><input type="checkbox" id="ew-dummy" onchange="ewCalc()" checked><span><b>Exercise Dummy</b><small>+10% em casa</small></span><span class="ew2-sw" aria-hidden="true"></span></label>
+          <label class="ew2-tg"><input type="checkbox" id="ew-double" onchange="ewCalc()"><span><b>Double Event</b><small>skill em dobro</small></span><span class="ew2-sw" aria-hidden="true"></span></label>
+          <label class="ew2-tg ew2-tgsel"><span><b>Tipo de arma</b><small>como combinar</small></span>
+            <select id="ew-mode" onchange="ewCalc()" aria-label="Tipo de arma"><option value="auto">Auto</option><option value="lasting">Só Lasting</option><option value="durable">Só Durable</option><option value="regular">Só Regular</option></select></label>
+        </div>
+      </div>
+
+      <div class="ew2-side">
+        <div id="ew-error" class="ew2-err" style="display:none"></div>
+        <div class="ew2-box ew2-res">
+          <div class="ew2-k">Tempo de treino</div>
+          <div class="ew2-time" id="ew-time-row">
+            <span id="ew-time-days-box" style="display:none"><b id="ew-time-d">—</b><i>d</i></span>
+            <span><b id="ew-time-h">—</b><i>h</i></span>
+            <span><b id="ew-time-m">—</b><i>min</i></span>
           </div>
+          <div class="ew2-price">
+            <div class="ew2-pc" id="ew-npc-box"><span class="ew2-tag" id="ew-npc-best" style="display:none">MAIS BARATO</span><small>Comprando no NPC</small><b id="ew-npc-gold">—</b><small>gold</small></div>
+            <div class="ew2-pc" id="ew-store-box"><span class="ew2-tag" id="ew-store-best" style="display:none">MAIS BARATO</span><small>Comprando na Store</small><b id="ew-store-tc">—</b><small id="ew-store-gp">—</small></div>
+          </div>
+          <div class="ew2-wl"><div class="ew2-w" id="ew-lasting-pill"><span class="ew2-wi"><img loading="lazy" decoding="async" id="ew-weapon-img-lasting" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgo8IS0tIEF1cmEvYnJpbGhvIGFvIHJlZG9yIGRhIHBvbnRhIC0tPgo8cmVjdCB4PSIyNSIgeT0iMSIgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC4xNSIvPgo8cmVjdCB4PSIyMyIgeT0iMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iI2UwYzBmZiIgb3BhY2l0eT0iMC4zIi8+CjwhLS0gUG9udGEgZG91cmFkYSBicmlsaGFudGUgLS0+CjxyZWN0IHg9IjI3IiB5PSIxIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZmZmFhIi8+CjxyZWN0IHg9IjI1IiB5PSIxIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZlMDYwIi8+CjxyZWN0IHg9IjI1IiB5PSIzIiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZjYzIwIi8+CjxyZWN0IHg9IjIzIiB5PSIzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZhYTAwIi8+CjwhLS0gQ29ycG8gcm94byBpbnRlbnNvIOKAlCBkaWFnb25hbCB0b3AtcmlnaHQgdG8gYm90dG9tLWxlZnQgLS0+CjxyZWN0IHg9IjIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZGQ4OGZmIi8+CjxyZWN0IHg9IjIxIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjY2M2NmVlIi8+CjxyZWN0IHg9IjIxIiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYmI0NGRkIi8+CjxyZWN0IHg9IjE5IiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjY2M2NmVlIi8+CjxyZWN0IHg9IjE5IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYWEzM2NjIi8+CjxyZWN0IHg9IjE3IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYmI0NGRkIi8+CjxyZWN0IHg9IjE3IiB5PSIxMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzk5MjJiYiIvPgo8cmVjdCB4PSIxNSIgeT0iMTEiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiNhYTMzY2MiLz4KPHJlY3QgeD0iMTUiIHk9IjEzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODgxMWFhIi8+CjxyZWN0IHg9IjEzIiB5PSIxMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzk5MjJiYiIvPgo8cmVjdCB4PSIxMyIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM3NzAwOTkiLz4KPHJlY3QgeD0iMTEiIHk9IjE1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODgxMWFhIi8+CjxyZWN0IHg9IjExIiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2MDA4OCIvPgo8cmVjdCB4PSI5IiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzc3MDA5OSIvPgo8cmVjdCB4PSI5IiB5PSIxOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzU1MDA3NyIvPgo8cmVjdCB4PSI3IiB5PSIxOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2MDA4OCIvPgo8cmVjdCB4PSI3IiB5PSIyMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzQ0MDA2NiIvPgo8cmVjdCB4PSI1IiB5PSIyMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzU1MDA3NyIvPgo8cmVjdCB4PSI1IiB5PSIyMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzMzMDA1NSIvPgo8cmVjdCB4PSIzIiB5PSIyMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzQ0MDA2NiIvPgo8IS0tIEJyaWxob3Mgbm8gY29ycG8gKGhpZ2hsaWdodHMgcm94b3MpIC0tPgo8cmVjdCB4PSIyMiIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZmY2NmZiIgb3BhY2l0eT0iMC44Ii8+CjxyZWN0IHg9IjE4IiB5PSIxMCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2VlY2NmZiIgb3BhY2l0eT0iMC42Ii8+CjxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2RkYWFmZiIgb3BhY2l0eT0iMC41Ii8+CjxyZWN0IHg9IjEwIiB5PSIxOCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2NjODhmZiIgb3BhY2l0eT0iMC40Ii8+CjwhLS0gQ2FibyBkb3VyYWRvIC0tPgo8cmVjdCB4PSIzIiB5PSIyNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iI2NjODgyMiIvPgo8cmVjdCB4PSIxIiB5PSIyNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iI2FhNjYxMSIvPgo8cmVjdCB4PSIxIiB5PSIyNyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iIzg4NTUwMCIvPgo8cmVjdCB4PSIzIiB5PSIyOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2NDQwMCIvPgo8L3N2Zz4=" alt=""></span><div><b>Lasting</b><small>14.400 cargas</small></div><span class="ew2-q" id="ew-lasting-cnt">—</span><span class="ew2-c" id="ew-lasting-cost">—</span></div><div class="ew2-w" id="ew-durable-pill"><span class="ew2-wi"><img loading="lazy" decoding="async" id="ew-weapon-img-durable" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgo8IS0tIFBvbnRhIGRvdXJhZGEgLS0+CjxyZWN0IHg9IjI3IiB5PSIxIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZmZkZDYwIi8+CjxyZWN0IHg9IjI1IiB5PSIzIiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjZGRhYTEwIi8+CjxyZWN0IHg9IjIzIiB5PSIzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYmI4ODAwIi8+CjwhLS0gQ29ycG8gcm94byBtw6lkaW8gLS0+CjxyZWN0IHg9IjIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYWE2NmNjIi8+CjxyZWN0IHg9IjIxIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjOTk0NGJiIi8+CjxyZWN0IHg9IjIxIiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODgzM2FhIi8+CjxyZWN0IHg9IjE5IiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjOTk0NGJiIi8+CjxyZWN0IHg9IjE5IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNzcyMmEwIi8+CjxyZWN0IHg9IjE3IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODgzM2FhIi8+CjxyZWN0IHg9IjE3IiB5PSIxMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2MTE5MCIvPgo8cmVjdCB4PSIxNSIgeT0iMTEiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM3NzIyYTAiLz4KPHJlY3QgeD0iMTUiIHk9IjEzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNTUwMDgwIi8+CjxyZWN0IHg9IjEzIiB5PSIxMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2MTE5MCIvPgo8cmVjdCB4PSIxMyIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM0NDAwNzAiLz4KPHJlY3QgeD0iMTEiIHk9IjE1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNTUwMDgwIi8+CjxyZWN0IHg9IjExIiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzMzMDA2MCIvPgo8cmVjdCB4PSI5IiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzQ0MDA3MCIvPgo8cmVjdCB4PSI5IiB5PSIxOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA1MCIvPgo8cmVjdCB4PSI3IiB5PSIxOSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzMzMDA2MCIvPgo8cmVjdCB4PSI3IiB5PSIyMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzExMDA0MCIvPgo8cmVjdCB4PSI1IiB5PSIyMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA1MCIvPgo8cmVjdCB4PSI1IiB5PSIyMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzExMDAzMCIvPgo8cmVjdCB4PSIzIiB5PSIyMyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA0MCIvPgo8IS0tIEhpZ2hsaWdodCBzdWF2ZSAtLT4KPHJlY3QgeD0iMjIiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNkZGFhZmYiIG9wYWNpdHk9IjAuNSIvPgo8cmVjdCB4PSIxNiIgeT0iMTIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNjYzg4ZWUiIG9wYWNpdHk9IjAuMzUiLz4KPCEtLSBDYWJvIC0tPgo8cmVjdCB4PSIzIiB5PSIyNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzg4NjYxOCIvPgo8cmVjdCB4PSIxIiB5PSIyNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzY2NDQwMCIvPgo8cmVjdCB4PSIxIiB5PSIyNyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iIzU1MzMwMCIvPgo8L3N2Zz4=" alt=""></span><div><b>Durable</b><small>1.800 cargas</small></div><span class="ew2-q" id="ew-durable-cnt">—</span><span class="ew2-c" id="ew-durable-cost">—</span></div><div class="ew2-w" id="ew-regular-pill"><span class="ew2-wi"><img loading="lazy" decoding="async" id="ew-weapon-img-regular" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgo8IS0tIFBvbnRhIHNpbXBsZXMgLS0+CjxyZWN0IHg9IjI3IiB5PSIzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjY2NhYTQwIi8+CjxyZWN0IHg9IjI1IiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjYWE4ODIwIi8+CjxyZWN0IHg9IjIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjODg2NjAwIi8+CjwhLS0gQ29ycG8gcm94byBlc2N1cm8vYsOhc2ljbyAtLT4KPHJlY3QgeD0iMjMiIHk9IjciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM3NzQ0YWEiLz4KPHJlY3QgeD0iMjEiIHk9IjciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM2NjMzOTkiLz4KPHJlY3QgeD0iMjEiIHk9IjkiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM1NTIyODgiLz4KPHJlY3QgeD0iMTkiIHk9IjkiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiM2NjMzOTkiLz4KPHJlY3QgeD0iMTkiIHk9IjExIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNDQxMTc3Ii8+CjxyZWN0IHg9IjE3IiB5PSIxMSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzU1MjI4OCIvPgo8cmVjdCB4PSIxNyIgeT0iMTMiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMzMzAwNjYiLz4KPHJlY3QgeD0iMTUiIHk9IjEzIiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNDQxMTc3Ii8+CjxyZWN0IHg9IjE1IiB5PSIxNSIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA1NSIvPgo8cmVjdCB4PSIxMyIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMzMzAwNjYiLz4KPHJlY3QgeD0iMTMiIHk9IjE3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjMTEwMDQ0Ii8+CjxyZWN0IHg9IjExIiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iIzIyMDA1NSIvPgo8cmVjdCB4PSIxMSIgeT0iMTkiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMxMTAwMzMiLz4KPHJlY3QgeD0iOSIgeT0iMTkiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMxMTAwNDQiLz4KPHJlY3QgeD0iOSIgeT0iMjEiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMwODAwMjgiLz4KPHJlY3QgeD0iNyIgeT0iMjEiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMxMTAwMzMiLz4KPHJlY3QgeD0iNyIgeT0iMjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMwODAwMjAiLz4KPHJlY3QgeD0iNSIgeT0iMjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMwODAwMjgiLz4KPCEtLSBDYWJvIG3DrW5pbW8gLS0+CjxyZWN0IHg9IjUiIHk9IjI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNjY0NDAwIi8+CjxyZWN0IHg9IjMiIHk9IjI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjNDQyMjAwIi8+CjxyZWN0IHg9IjMiIHk9IjI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjMzMxMTAwIi8+Cjwvc3ZnPg==" alt=""></span><div><b>Regular</b><small>500 cargas</small></div><span class="ew2-q" id="ew-regular-cnt">—</span><span class="ew2-c" id="ew-regular-cost">—</span></div></div>
+          <button class="ew2-btn ew2-btnp" type="button" onclick="ewCopyLink(this)"><span>Copiar link</span></button>
         </div>
 
-        <!-- Card Tempo -->
-        <div class="card ew-card" style="margin-top:.75rem">
-          <div class="ew-section-header">TEMPO</div>
-          <div class="ew-time-row" id="ew-time-row">
-            <div class="ew-time-box" id="ew-time-days-box" style="display:none">
-              <div id="ew-time-d" class="ew-time-val">—</div><div class="ew-time-lbl">DIAS</div>
-            </div>
-            <div class="ew-time-box"><div id="ew-time-h" class="ew-time-val">—</div><div class="ew-time-lbl">HORAS</div></div>
-            <div class="ew-time-box"><div id="ew-time-m" class="ew-time-val">—</div><div class="ew-time-lbl">MINUTOS</div></div>
-          </div>
-        </div>
-
-        <!-- Card Breakdown -->
-        <div class="card ew-card" style="margin-top:.75rem">
-          <div class="ew-section-header">DETALHAMENTO POR NÍVEL</div>
+        <details class="ew2-det">
+          <summary>Detalhe por nível</summary>
           <div style="overflow-x:auto">
             <table class="ew-table">
-              <thead>
-                <tr>
-                  <th style="text-align:left">Nível</th>
-                  <th style="text-align:right">Pts</th>
-                  <th style="text-align:right">Charges</th>
-                  <th style="text-align:right">Lasting</th>
-                  <th style="text-align:right">Tempo</th>
-                </tr>
-              </thead>
-              <tbody id="ew-breakdown-body">
-                <tr><td colspan="5" style="padding:1.25rem;text-align:center;color:var(--muted)">Configure os valores para ver o detalhamento.</td></tr>
-              </tbody>
+              <thead><tr><th style="text-align:left">Nível</th><th style="text-align:right">Pts</th><th style="text-align:right">Cargas</th><th style="text-align:right">Lasting</th><th style="text-align:right">Tempo</th></tr></thead>
+              <tbody id="ew-breakdown-body"><tr><td colspan="5" style="padding:1rem;text-align:center;color:var(--muted)">Configure os valores para ver o detalhamento.</td></tr></tbody>
             </table>
           </div>
           <div id="ew-breakdown-more" style="display:none;font-size:.7rem;color:var(--muted);margin-top:.5rem;text-align:center"></div>
-        </div>
+        </details>
 
-        <!-- Nota -->
-        <div style="font-size:.7rem;color:var(--muted);line-height:1.65;padding:.5rem 0;margin-top:.25rem">
-          Preços (Summer Update 2024): Lasting 720 TC / 10kk gp · Durable 90 TC / 1,25kk gp · Regular 25 TC / 347.222 gp.
-          Ponto de equilíbrio TC vs NPC: <strong style="color:var(--ink-3)">13.889 gp/TC</strong>.
-          Loyalty aumenta os skill points acumulados (não a velocidade): <code style="font-size:.68rem">pts_totais = pts_base × (1 + loyalty%/100)</code>.
-          Dummy privado (Demon/Ferumbras/Monk) = +10% eficiência.
-        </div>
-
-      </div><!-- /col-right -->
-    </div><!-- /ew-layout -->
+        <p class="ew2-note">Preços do NPC e da Store (Summer Update 2024): Lasting 10kk / 720 TC, Durable 1,25kk / 90 TC, Regular 347.222 gp / 25 TC. Store convertida a 13.889 gp/TC. Loyalty aumenta os pontos acumulados, não a velocidade. Dummy de casa = +10%.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ─── CALCULADORA DE DANO ─── -->
@@ -11582,7 +11467,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix49';
+window.TP_BUILD = '2026-11-29fix50';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -16499,6 +16384,72 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 </script>
 
 <style>
+/* ══ Exercise Weapons v2 (fix50) ══ */
+#exercisecalc{font-variant-numeric:tabular-nums}
+.ew2-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:1rem}
+.ew2-grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:1.25rem;align-items:start}
+@media (max-width:900px){.ew2-grid{grid-template-columns:minmax(0,1fr)}}
+.ew2-box{background:var(--bg-1,#14131c);border:1px solid var(--border);border-radius:16px;padding:1.25rem}
+.ew2-side{position:sticky;top:70px}
+@media (max-width:900px){.ew2-side{position:static}}
+.ew2-lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:var(--ink-3);margin:0 0 .5rem}
+.ew2-lab b{color:var(--ink)}
+.ew2-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--bg-2);border:1px solid var(--border);border-radius:11px;padding:4px;margin-bottom:1.1rem}
+.ew2-seg button{min-height:36px;border:0;border-radius:8px;background:none;color:var(--ink-2);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:4px 6px;line-height:1.15}
+.ew2-seg button:hover:not([disabled]){color:var(--ink);background:var(--bg-3)}
+.ew2-seg button.ew-voc-active,.ew2-seg button.ew-chip-active{background:var(--bamboo-dim);color:#fff;box-shadow:inset 0 0 0 1px var(--bamboo)}
+.ew2-seg button[disabled]{opacity:.32;cursor:not-allowed}
+@media (max-width:560px){.ew2-seg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ew2-row{display:grid;grid-template-columns:1fr 24px 1fr;gap:10px;align-items:end;margin-bottom:1.1rem}
+.ew2-row label{display:block}
+.ew2-arrow{color:var(--muted);text-align:center;padding-bottom:12px}
+.ew2-num{width:100%;box-sizing:border-box;height:46px;background:var(--bg-2);border:1px solid var(--border-2);border-radius:10px;color:var(--ink);font:inherit;font-size:1.2rem;font-weight:700;padding:0 14px}
+.ew2-num:focus,.ew2-pctin input:focus{outline:2px solid var(--bamboo);outline-offset:1px}
+.ew2-pctin{display:inline-flex;align-items:center;gap:2px;color:var(--ink);font-weight:700}
+.ew2-pctin input{width:62px;height:28px;text-align:right;background:var(--bg-2);border:1px solid var(--border-2);border-radius:7px;color:var(--ink);font:inherit;font-weight:700;padding:0 6px}
+.ew2-range{width:100%;accent-color:var(--bamboo);margin:.1rem 0 .2rem}
+.ew2-ticks{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:1.1rem}
+.ew2-tog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.ew2-tog{grid-template-columns:minmax(0,1fr)}}
+.ew2-tg{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:.75rem .9rem;cursor:pointer}
+.ew2-tg input[type=checkbox]{position:absolute;opacity:0;pointer-events:none}
+.ew2-tg b{display:block;font-size:.85rem;color:var(--ink)}
+.ew2-tg small{color:var(--ink-3);font-size:.72rem}
+.ew2-sw{width:38px;height:22px;border-radius:99px;background:var(--bg-3);position:relative;flex:none;transition:background .15s}
+.ew2-sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--ink-3);transition:left .15s}
+.ew2-tg:has(input:checked){border-color:var(--bamboo);background:#1c1730}
+.ew2-tg input:checked~.ew2-sw{background:var(--bamboo)}
+.ew2-tg input:checked~.ew2-sw::after{left:19px;background:#fff}
+.ew2-tg input:focus-visible~.ew2-sw{outline:2px solid var(--bamboo-light);outline-offset:2px}
+.ew2-tgsel select{background:var(--bg-3);border:1px solid var(--border-2);border-radius:7px;color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;padding:4px 6px}
+.ew2-res{background:linear-gradient(180deg,#1d1830,var(--bg-1,#14131c) 55%);border-color:var(--border-2)}
+.ew2-k{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3)}
+.ew2-time{display:flex;align-items:baseline;gap:10px;margin:.3rem 0 1rem}
+.ew2-time b{font-family:'Space Grotesk',Inter,sans-serif;font-size:2.6rem;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.ew2-time i{font-style:normal;color:var(--ink-3);margin-left:3px}
+.ew2-price{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ew2-pc{position:relative;border:1px solid var(--border-2);border-radius:12px;padding:.75rem .85rem;background:var(--bg-2);min-width:0}
+.ew2-pc.best{border-color:var(--gold);background:#211c12}
+.ew2-pc b{display:flex;align-items:center;font-size:1.25rem;font-weight:700;color:var(--ink);margin:2px 0;white-space:nowrap}
+.ew2-pc b img{width:16px;height:16px}
+.ew2-pc small{display:block;color:var(--ink-3);font-size:.72rem}
+.ew2-tag{position:absolute;top:-9px;right:10px;font-size:.6rem;font-weight:800;letter-spacing:.06em;background:var(--gold);color:#1a1405;padding:2px 8px;border-radius:99px}
+.ew2-wl{margin-top:1rem;border-top:1px solid var(--border)}
+.ew2-w{display:grid;grid-template-columns:36px 1fr auto 74px;gap:10px;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.ew2-w.off{opacity:.38}
+.ew2-wi{width:36px;height:36px;border-radius:9px;background:var(--bg-3);display:grid;place-items:center}
+.ew2-wi img{width:28px;height:28px;image-rendering:pixelated}
+.ew2-w b{font-size:.88rem;color:var(--ink)}
+.ew2-w small{display:block;color:var(--ink-3);font-size:.7rem}
+.ew2-q{font-size:1.1rem;font-weight:700;color:var(--ink);text-align:right}
+.ew2-c{color:var(--ink-3);font-size:.78rem;text-align:right}
+.ew2-btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--border-2);background:var(--bg-2);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.ew2-btn:hover{border-color:var(--bamboo)}
+.ew2-btnp{width:100%;margin-top:1rem;background:var(--bamboo);border-color:var(--bamboo);color:#fff}
+.ew2-det{margin-top:.75rem;border:1px solid var(--border);border-radius:12px;padding:.7rem .9rem;background:var(--bg-1,#14131c)}
+.ew2-det summary{cursor:pointer;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);font-weight:600}
+.ew2-err{background:var(--red-pale);border:1px solid rgba(232,112,112,.2);border-radius:10px;padding:.8rem 1rem;font-size:.85rem;color:var(--red);margin-bottom:.75rem}
+.ew2-note{font-size:.7rem;color:var(--muted);line-height:1.6;margin-top:.6rem}
 /* ══ Exercise Weapons Layout ══ */
 .ew-layout {
   display: grid;
@@ -17004,7 +16955,11 @@ window.ewCalc = function() {
   const ids = ['ew-lasting-cnt','ew-durable-cnt','ew-regular-cnt'];
   ids.forEach((id,i) => {
     const el = document.getElementById(id);
-    if(el) el.textContent = counts[i] + 'x';
+    if(el) el.textContent = counts[i] + '×';
+    const row = document.getElementById(['ew-lasting-pill','ew-durable-pill','ew-regular-pill'][i]);
+    if(row) row.classList.toggle('off', !counts[i]);
+    const ce = document.getElementById(['ew-lasting-cost','ew-durable-cost','ew-regular-cost'][i]);
+    if(ce) ce.textContent = counts[i] ? fmtGp(counts[i]*WEAPONS[i].gpNpc) : '—';
   });
 
   // Tempo
@@ -17045,6 +17000,9 @@ window.ewCalc = function() {
   const storeBox = document.getElementById('ew-store-box');
   const npcBest  = document.getElementById('ew-npc-best');
   const storeBest= document.getElementById('ew-store-best');
+  const sgp = document.getElementById('ew-store-gp');
+  if (sgp) sgp.textContent = '≈ ' + fmtGp(costTcGp) + ' a ' + fmtN(tcPrice) + ' gp/TC';
+  npcBox.classList.toggle('best', npcIsBetter); storeBox.classList.toggle('best', !npcIsBetter);
   if (npcIsBetter) {
     npcBox.classList.add('ew-price-box-highlight');
     storeBox.classList.remove('ew-price-box-highlight');
@@ -17166,15 +17124,15 @@ window.ewUpdateSkillChips = function() {
   const fistBtn   = document.querySelector('[data-sk="fist"]');
   if (!meleeBtn) return;
 
-  const show = v => v ? '' : 'none';
-  meleeBtn.style.display  = show(voc === 'knight');
-  distBtn.style.display   = show(voc === 'paladin');
-  shieldBtn.style.display = show(voc === 'knight' || voc === 'paladin');
-  fistBtn.style.display   = show(voc === 'monk');
+  const en = (b, v) => { b.disabled = !v; b.title = v ? '' : 'Esta vocação não treina essa skill com exercise'; };
+  en(meleeBtn,  voc === 'knight');
+  en(distBtn,   voc === 'paladin');
+  en(shieldBtn, voc === 'knight' || voc === 'paladin');
+  en(fistBtn,   voc === 'monk');
 
-  // Se skill ativo ficou oculto, volta para ml
+  // Se skill ativo ficou desabilitado, volta para ml
   const activeSkBtn = document.querySelector('#ew-skill-chips .ew-chip-active');
-  if (activeSkBtn && activeSkBtn.style.display === 'none') {
+  if (activeSkBtn && activeSkBtn.disabled) {
     document.querySelectorAll('#ew-skill-chips .ew-chip').forEach(b => b.classList.remove('ew-chip-active'));
     const mlBtn = document.querySelector('[data-sk="ml"]');
     if (mlBtn) mlBtn.classList.add('ew-chip-active');
@@ -17196,12 +17154,44 @@ window.ewSyncLoyalty = function(val) {
   EW.loyalty = idx;
   const step = LOYALTY_STEPS[idx];
   const lbl = document.getElementById('ew-loyalty-label');
-  if (lbl) lbl.textContent = step.pts > 0 ? step.pts + ' Pontos' : 'Nenhum';
+  if (lbl) lbl.textContent = step.pts > 0 ? step.pct + '% · ' + fmtN(step.pts) + ' pontos' : 'Nenhum';
   // highlight ativo
   const ticks = document.querySelectorAll('.ew-loyalty-ticks span');
   ticks.forEach((t,i) => { t.style.color = i === idx ? 'var(--accent)' : ''; t.style.fontWeight = i === idx ? '600' : ''; });
   ewCalc();
 };
+
+function ewState(){
+  const g = id => document.getElementById(id);
+  return [EW.voc, EW.sk, g('ew-current').value, g('ew-target').value, g('ew-pct').value, EW.loyalty, g('ew-dummy').checked?1:0, g('ew-double').checked?1:0, g('ew-mode').value].join('/');
+}
+window.ewCopyLink = function(btn){
+  const url = location.origin + location.pathname + '#ew=' + ewState();
+  const done = () => { const sp = btn && btn.querySelector('span'); if(!sp) return; const old = sp.textContent; sp.textContent = 'Link copiado'; setTimeout(()=>{ sp.textContent = old; }, 1800); };
+  try{ window.__tpSupHash = true; history.replaceState(null, '', '#ew=' + ewState()); }catch(e){}
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => { window.prompt('Copie o link:', url); });
+  else window.prompt('Copie o link:', url);
+};
+window.ewApplyHash = function(){
+  const m = (location.hash||'').match(/^#ew=(.+)$/); if(!m) return false;
+  const a = decodeURIComponent(m[1]).split('/');
+  const g = id => document.getElementById(id);
+  if (typeof showPage === 'function') showPage('exercisecalc');
+  setTimeout(function(){
+    const vb = document.querySelector('#ew-voc-chips [data-voc="'+a[0]+'"]'); if (vb) ewSetVoc(vb);
+    const sb = document.querySelector('#ew-skill-chips [data-sk="'+a[1]+'"]'); if (sb && !sb.disabled) ewSetSkill(sb);
+    if (a[2]) g('ew-current').value = parseInt(a[2])||0;
+    if (a[3]) g('ew-target').value = parseInt(a[3])||0;
+    const li = Math.max(0, Math.min(10, parseInt(a[5])||0)); g('ew-loyalty-range').value = li;
+    g('ew-dummy').checked = a[6] !== '0'; g('ew-double').checked = a[7] === '1';
+    if (a[8] && /^(auto|lasting|durable|regular)$/.test(a[8])) g('ew-mode').value = a[8];
+    EW.loyalty = li; ewSyncLoyalty(li);
+    ewSyncPct(a[4] != null ? a[4] : g('ew-pct').value);
+  }, 60);
+  return true;
+};
+window.addEventListener('load', function(){ setTimeout(ewApplyHash, 500); });
+window.addEventListener('hashchange', function(){ if(/^#ew=/.test(location.hash)) ewApplyHash(); });
 
 // TC price input (cria se não existir)
 function ewEnsureTcInput() {
