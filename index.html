@@ -1664,6 +1664,9 @@ async function tibiaFetch(path) {
       </button><button class="nav-btn" onclick="showPage('agenda',this);if(window.tpAgendaLoad)tpAgendaLoad()">
         <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
         <span class="nav-label">Agenda</span>
+      </button><button class="nav-btn" onclick="showPage('noticias',this);if(window.tpNewsPageLoad)tpNewsPageLoad()">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg>
+        <span class="nav-label">Notícias</span>
       </button><button class="nav-btn" onclick="showPage('creators',this);if(window.tpCreatorsLoad)tpCreatorsLoad()">
         <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm12.553 1.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"/></svg>
         <span class="nav-label">Criadores</span>
@@ -1794,6 +1797,7 @@ async function tibiaFetch(path) {
         <button class="tp-tn-item" data-tn="com" data-dd="com">Comunidade <span class="tp-tn-cav">▼</span></button>
         <div class="tp-pop tp-dd" id="tp-dd-com">
           <a class="tp-lnk" data-page="members">Guilds</a>
+          <a class="tp-lnk" data-page="noticias" data-init="tpNewsPageLoad">Notícias</a>
           <a class="tp-lnk" data-page="agenda" data-init="tpAgendaLoad">Agenda</a>
           <a class="tp-lnk" data-page="creators" data-init="tpCreatorsLoad">Criadores</a>
           <a class="tp-lnk" data-page="bazar" data-init="tpBazarInit">Bazar</a>
@@ -6449,6 +6453,27 @@ PlayerName (Leader)
     </div>
   </section>
   <!-- ─── CALCULADORAS RÁPIDAS (fix50) ─── -->
+  <!-- ═══ NOTÍCIAS (fix57) ═══ -->
+  <section class="page-section" id="noticias">
+    <div id="nw-list-view">
+      <h2 class="sec-title">Notícias do Tibia</h2>
+      <p class="sec-sub">As notícias oficiais do Tibia.com, traduzidas para o português. Clique para ler a notícia completa aqui mesmo.</p>
+      <div class="nwp-bar">
+        <div class="tpnw-src"><button type="button" data-f="all" class="on" onclick="tpNwFilter('all')">Todas</button><button type="button" data-f="news" onclick="tpNwFilter('news')">Notícias</button><button type="button" data-f="ticker" onclick="tpNwFilter('ticker')">Avisos</button></div>
+      </div>
+      <div class="api-loading" id="nwp-loading"><div class="spinner"></div> Carregando notícias...</div>
+      <div id="nwp-list" class="nwp-list"></div>
+      <div class="nwp-br">
+        <div class="tpev-hd"><h3>Também no TibiaBR</h3><a class="tpnw-all" href="https://www.tibiabr.com/" target="_blank" rel="noopener">Abrir o TibiaBR →</a></div>
+        <div id="nwp-br-list" class="tpnw-grid"></div>
+      </div>
+    </div>
+    <div id="nw-article-view" style="display:none">
+      <button type="button" class="nwp-back" onclick="tpNwBack()">← Todas as notícias</button>
+      <article class="nwp-art" id="nwp-art"></article>
+    </div>
+  </section>
+
   <section class="page-section" id="staminacalc">
     <h2 class="sec-title">Stamina</h2>
     <p class="sec-sub">Quanto tempo deslogado você precisa para recuperar a stamina.</p>
@@ -8363,7 +8388,7 @@ PlayerName (Leader)
     function _tok(){ var A=window.TP_AUTH; return (A&&A.access_token)||_key(); }
     function g(id){ return document.getElementById(id); }
     var AREAS=['Home','Bazar','Builds','Rankings','Perfil','Jornada','Guia de Quests','Ferramentas','Loja','Eventos','Outro'];
-    function curArea(){ try{ var sec=document.querySelector('.page-section.active'); var id=sec&&sec.id; var map={bazar:'Bazar',builds:'Builds',rankings:'Rankings',profile:'Perfil',userprofile:'Perfil',quests:'Guia de Quests',store:'Loja',events:'Eventos',dashboard:'Home',huntfinder:'Ferramentas',markettracker:'Ferramentas',delivery:'Ferramentas',lootsplit:'Ferramentas',dmgcalc:'Ferramentas',exercisecalc:'Ferramentas',staminacalc:'Ferramentas',expcalc:'Ferramentas',expsharecalc:'Ferramentas',imbuements:'Ferramentas',bosses:'Ferramentas',houses:'Ferramentas'}; return map[id]||'Outro'; }catch(e){ return 'Outro'; } }
+    function curArea(){ try{ var sec=document.querySelector('.page-section.active'); var id=sec&&sec.id; var map={noticias:'Comunidade',bazar:'Bazar',builds:'Builds',rankings:'Rankings',profile:'Perfil',userprofile:'Perfil',quests:'Guia de Quests',store:'Loja',events:'Eventos',dashboard:'Home',huntfinder:'Ferramentas',markettracker:'Ferramentas',delivery:'Ferramentas',lootsplit:'Ferramentas',dmgcalc:'Ferramentas',exercisecalc:'Ferramentas',staminacalc:'Ferramentas',expcalc:'Ferramentas',expsharecalc:'Ferramentas',imbuements:'Ferramentas',bosses:'Ferramentas',houses:'Ferramentas'}; return map[id]||'Outro'; }catch(e){ return 'Outro'; } }
     window.tpBugOpen=function(){
       if(!window.TP_AUTH||!window.TP_AUTH.user){ if(window.tpToast)tpToast('Entre na sua conta pra reportar um bug 🐼','info'); if(window.tpOpenAuth)tpOpenAuth('login'); return; }
       var sel=g('bug-area'); if(sel){ if(!sel.options.length) sel.innerHTML=AREAS.map(function(a){return '<option>'+a+'</option>';}).join(''); var ca=curArea(); for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===ca){ sel.selectedIndex=i; break; } } }
@@ -13421,7 +13446,7 @@ function showPage(id, btn) {
 // ─── Roteador por hash: abre a página certa a partir do link (#bestiary, #agenda, …) ───
 window.__tpPageIds=null;
 function tpPageIds(){ if(!window.__tpPageIds){ window.__tpPageIds={}; [].forEach.call(document.querySelectorAll('.page-section[id]'), function(s){ window.__tpPageIds[s.id]=1; }); } return window.__tpPageIds; }
-var TP_PAGE_LOADERS={ agenda:'tpAgendaLoad', houses:'tpHousesInit', creators:'tpCreatorsLoad' };
+var TP_PAGE_LOADERS={ noticias:'tpNewsPageLoad', agenda:'tpAgendaLoad', houses:'tpHousesInit', creators:'tpCreatorsLoad' };
 function tpRouteFromHash(){
   var h=(location.hash||'').replace(/^#/,'')||'home';
   if(/=/.test(h)) return;             // deep-links (#event=, #house=, #user=) têm handlers próprios
@@ -23036,7 +23061,7 @@ window.tpLoadJornada=async function(){
       var TOOLS=[
         {l:'Início',p:'home'},{l:'Builds',p:'builds',i:'tpBuildsInit'},{l:'Calculadora de Dano',p:'dmgcalc',i:'tpDmgInit'},
         {l:'Hunt Finder',p:'huntfinder'},{l:'Party Finder',p:'partyfinder'},{l:'Loot Split',p:'lootsplit'},{l:'Bosses',p:'bosses'},
-        {l:'Imbuements',p:'imbuements'},{l:'Exercise Weapons',p:'exercisecalc'},{l:'Stamina',p:'staminacalc'},{l:'Level e exp',p:'expcalc'},{l:'Exp share',p:'expsharecalc'},{l:'Personagem',p:'character'},{l:'Guilds',p:'members'},
+        {l:'Imbuements',p:'imbuements'},{l:'Exercise Weapons',p:'exercisecalc'},{l:'Stamina',p:'staminacalc'},{l:'Level e exp',p:'expcalc'},{l:'Exp share',p:'expsharecalc'},{l:'Personagem',p:'character'},{l:'Guilds',p:'members'},{l:'Notícias',p:'noticias'},
         {l:'Guia de Quests',p:'quests'},{l:'Task Delivery',p:'delivery'},{l:'Houses',p:'houses',i:'tpHousesInit'},
         {l:'Rankings',p:'rankings'},{l:'Eventos',p:'events'},{l:'Agenda',p:'agenda',i:'tpAgendaLoad'},{l:'Criadores',p:'creators',i:'tpCreatorsLoad'},
         {l:'Bestiary',p:'bestiary',i:'tpBestiaryLoad'},{l:'Store',p:'store',i:'tpStoreLoad'},
