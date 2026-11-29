@@ -11537,7 +11537,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix60';
+window.TP_BUILD = '2026-11-29fix61';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -24345,7 +24345,7 @@ window.TP_OFFICIAL_EVENTS=[
     list.forEach(function(t){ t=String(t||'').trim(); if(t.length<4 || seen[t] || COMMON[t] || !/^[A-Z]/.test(t) || /[%]/.test(t)) return; seen[t]=1; arr.push(t); });
     arr.sort(function(a,b){ return b.length-a.length; });
     terms=arr;
-    re=arr.length ? new RegExp('(?<![A-Za-z])('+arr.map(function(t){ return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }).join('|')+')(?![A-Za-z])','g') : null;
+    re=arr.length ? new RegExp('(?<![A-Za-z])(?:'+arr.map(function(t){ return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }).join('|')+')(?:\\s(?!I\\b|The\\b|A\\b|An\\b|And\\b|Or\\b|In\\b|On\\b|Of\\b|To\\b)[A-Z][a-z]+){0,2}(?![A-Za-z])','g') : null;
   }
   async function load(){
     var spells=[], creatures=[];
@@ -24356,7 +24356,8 @@ window.TP_OFFICIAL_EVENTS=[
       if(spells.length){ try{ localStorage.setItem('tpTrTerms', JSON.stringify({t:Date.now(), s:spells, c:creatures})); }catch(e){} }
     }
     var items=Object.keys(window.DT_MARKET_IDS||{}).filter(function(n){ return / /.test(n) && !/'S\b/.test(n); });
-    var extra=['Rapid Respawn','Double XP','Double Skill','Winter Update','Summer Update','Wheel of Destiny','Gem Atelier','Fragment Workshop','Exaltation Forge','Exercise Weapon','Exercise Weapons','Prey','Hunting Task','Bounty Task','Bounty Tasks','Elite Bounty','Weekly Task','Weekly Tasks','Bounty Talisman','Hunting Task Shop','Imbuement','Imbuements','Bestiary','Bosstiary','Charm','Charms','Soulpit','Soul Pit','Animus Mastery','Tibia Coins','Tibia Drome','Rookgaard','Dawnport'];
+    var wheel=["Amplification", "Ascetic", "Augmented Chained Penance", "Augmented Divine Barrage", "Augmented Divine Caldera", "Augmented Divine Dazzle", "Augmented Ethereal Barrage", "Augmented Fierce Berserk", "Augmented Flurry of Blows", "Augmented Front Sweep", "Augmented Groundshaker", "Augmented Intense Wound Cleansing", "Augmented Mass Spirit Mend", "Augmented Mystic Repulse", "Augmented Shield Slam", "Augmented Strong Ethereal Spear", "Augmented Thousand Fist Blows", "Avatar of Balance", "Avatar of Light", "Avatar of Nature", "Avatar of Steel", "Avatar of Storm", "Ballistic Mastery", "Battle Healing", "Battle Instinct", "Beam Mastery", "Blessing of the Grove", "Combat Mastery", "Conviction Perk", "Dedication Perk", "Distance Skill Boost", "Divine Empowerment", "Divine Grenade", "Executioner's Throw", "Fist Fighting Skill Boost", "Gem Atelier", "Gift of Life", "Greater Gem", "Guiding Presence", "Lesser Gem", "Life Leech", "Lord of Destruction", "Mana Leech", "Momentum", "Onslaught", "Positional Tactics", "Promotion Points", "Regular Gem", "Revelation Mastery", "Revelation Perk", "Ruse", "Sanctuary", "Spiritual Outburst", "Transcendence", "Twin Bursts", "Vessel Resonance", "Vessel Resonance Bottom Left", "Vessel Resonance Bottom Right", "Vessel Resonance Top Left", "Vessel Resonance Top Right", "Weapon Skill Boost", "Wheel of Destiny"];
+    var extra=wheel.concat(['Rapid Respawn','Double XP','Double Skill','Winter Update','Summer Update','Wheel of Destiny','Gem Atelier','Fragment Workshop','Exaltation Forge','Exercise Weapon','Exercise Weapons','Prey','Hunting Task','Bounty Task','Bounty Tasks','Elite Bounty','Weekly Task','Weekly Tasks','Bounty Talisman','Hunting Task Shop','Imbuement','Imbuements','Bestiary','Bosstiary','Charm','Charms','Soulpit','Soul Pit','Animus Mastery','Tibia Coins','Tibia Drome','Rookgaard','Dawnport']);
     build(spells.concat(creatures, items, extra));
   }
   var ready=load();
