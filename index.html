@@ -6976,7 +6976,7 @@ PlayerName (Leader)
       "Thousand Fist Blows":"https://www.tibiawiki.com.br/wiki/Special:FilePath/Thousand%20Fist%20Blows%20Preview.gif",
       "Spiritual Outburst":"https://www.tibiawiki.com.br/wiki/Special:FilePath/Spiritual%20Outburst%20Preview.gif"
     };
-    function _tpSpellAnim(name){ if(TP_SPELLANIM_URL[name]) return TP_SPELLANIM_URL[name]; if(TP_SPELLANIM.has(name)) return 'assets/spell-anim/'+name.replace(/'/g,'').replace(/ /g,'_')+'.gif'; return null; }
+    function _tpSpellAnim(name){ if(TP_SPELLANIM_URL[name]) return (window.tpWikiImg ? (tpWikiImg(name+' Preview')||TP_SPELLANIM_URL[name]) : TP_SPELLANIM_URL[name]); if(TP_SPELLANIM.has(name)) return 'assets/spell-anim/'+name.replace(/'/g,'').replace(/ /g,'_')+'.gif'; return null; }
     (function(){
       if(window.__tpAnimInit)return; window.__tpAnimInit=1;
       var pop=null;
@@ -11560,7 +11560,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix44';
+window.TP_BUILD = '2026-11-29fix45';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -13649,7 +13649,7 @@ function renderHomeBoosted(creature, boss) {
     var el=document.getElementById('home-rashid'); if(!el) return;
     var city=rashidCityToday();
     el.innerHTML='<div class="tdy-card npc">'
-      +'<div class="tdy-pop rashid"><img loading="lazy" src="https://www.tibiawiki.com.br/wiki/Special:FilePath/Rashid.gif" alt="Rashid" onerror="this.style.opacity=.2"></div>'
+      +'<div class="tdy-pop rashid"><img loading="lazy" src="'+(window.tpWikiImg?tpWikiImg('Rashid'):'')+'" alt="Rashid" onerror="this.style.opacity=.2"></div>'
       +'<div class="tdy-info"><div class="tdy-name">Rashid</div><div class="tdy-badges" style="margin-bottom:4px"><span class="tdy-b npc">NPC viajante</span></div>'
       +'<div class="tdy-city">📍 Hoje em <b>'+city+'</b></div></div></div>';
   }
