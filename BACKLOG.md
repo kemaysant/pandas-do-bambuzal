@@ -7,6 +7,10 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 ---
 
 ## 🐞 Revisão geral 29/11 (builds 2026-11-29fix43 e fix44)
+- [x] fix49: Ctrl+K abre paleta de busca (ferramentas + personagem); spinners viraram o dado em pixel art; Personagem ganhou resumo de mortes (30 dias, PvP, quem mais matou, motivo em PT) e aba Nomes anteriores.
+- [x] fix48: Exercise Weapons mostrava 0 gp/0 TC (custo só contava Lasting) e o seletor Cargas não mudava a quantidade.
+- [ ] Exercise Weapons: link compartilhável, preço em R$/TC por mundo, todas as skills por vocação, polir visual (fonte mono, slider laranja, % duplicado). Comparado com Intibia.
+- [ ] Topbar estoura (scroll horizontal) em telas ~950px (.tp-tn-right).
 **Corrigido:**
 - Imagens do TibiaWiki BR (tibiawiki.com.br) estavam todas bloqueadas por hotlink: miniaturas de NPC da Entrega, Bestiário (12 em branco), ícones de magia, arma no herói da home e itens do Bazar. Fonte primária agora é o wikia direto com hash (`itemImgUrlAlt` / `window.tpWikiImg`).
 - Imbuements: `onerror` da miniatura gerava `TypeError` (parentNode null) em loop.

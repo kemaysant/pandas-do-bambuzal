@@ -451,7 +451,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    LOADING / ERROR (compat)
 ══════════════════════════════════════ */
 .api-loading{display:flex;align-items:center;gap:10px;padding:1.5rem 0;color:var(--muted);font-size:.88rem;font-weight:300}
-.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--bamboo);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.spinner{width:18px;height:18px;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='2' y='1' width='12' height='14' fill='%235b3fb0'/%3E%3Crect x='1' y='2' width='14' height='12' fill='%235b3fb0'/%3E%3Crect x='2' y='2' width='12' height='11' fill='%238b5cf6'/%3E%3Crect x='3' y='2' width='10' height='1' fill='%23b9a2ff'/%3E%3Crect x='4' y='4' width='2' height='2' fill='%23f4f0ff'/%3E%3Crect x='10' y='4' width='2' height='2' fill='%23f4f0ff'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23f4f0ff'/%3E%3Crect x='4' y='10' width='2' height='2' fill='%23f4f0ff'/%3E%3Crect x='10' y='10' width='2' height='2' fill='%23f4f0ff'/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated;animation:tpDiceRoll 1.1s steps(8) infinite;flex-shrink:0}
+.api-loading .spinner{width:22px;height:22px}
+@keyframes tpDiceRoll{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(90deg)}50%{transform:translateY(0) rotate(180deg)}75%{transform:translateY(-3px) rotate(270deg)}100%{transform:translateY(0) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
 .ls-spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px;margin-right:2px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .api-error{background:var(--red-pale);border:1px solid rgba(232,112,112,.15);border-radius:8px;padding:1rem 1.25rem;font-size:.85rem;color:var(--red);display:none}
@@ -1784,7 +1787,7 @@ async function tibiaFetch(path) {
     </nav>
     <span class="tp-tn-spacer"></span>
     <div class="tp-tn-right" id="tp-tn-right">
-      <div class="tp-tn-search-wrap" style="position:relative"><label class="tp-tn-search"><span>🔎</span><input id="tp-tn-search-input" placeholder="Buscar ferramenta…" autocomplete="off"></label><div class="tp-pop tp-dd" id="tp-tn-search-pop" style="left:0;min-width:230px;max-height:340px;overflow:auto"></div></div>
+      <div class="tp-tn-search-wrap" style="position:relative"><label class="tp-tn-search"><span>🔎</span><input id="tp-tn-search-input" placeholder="Buscar (Ctrl+K)" autocomplete="off"></label><div class="tp-pop tp-dd" id="tp-tn-search-pop" style="left:0;min-width:230px;max-height:340px;overflow:auto"></div></div>
       <button class="tp-tn-theme" onclick="toggleDark()" title="Tema">☀</button>
     </div>
   </div>
@@ -2257,6 +2260,24 @@ async function tibiaFetch(path) {
     #character .cpg-kv .v{color:var(--ink);font-weight:600;font-size:.9rem;text-align:right}
     #character .cpg-kv .v.lk{color:#54c98a}
     #character .cpg-tbl{width:100%;border-collapse:collapse;margin-top:12px}
+    #character .cpg-pvp{font-size:.62rem;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(232,112,112,.16);color:var(--red);margin-left:4px;vertical-align:1px}
+    #character .cpg-dsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:10px;margin:12px 0 4px}
+    #character .cpg-dst{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0}
+    #character .cpg-dst small{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+    #character .cpg-dst>b{font-size:1.3rem;color:var(--ink)}
+    #character .cpg-dtop{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+    #character .cpg-dtop small{width:100%}
+    #character .cpg-dtop span{font-size:.8rem;color:var(--ink-2)}
+    #character .cpg-dtop span b{color:var(--ink)}
+    @media (max-width:700px){#character .cpg-dsum{grid-template-columns:repeat(3,minmax(0,1fr))}#character .cpg-dtop{grid-column:1/-1}}
+    #character .cpg-names{margin-top:14px}
+    #character .cpg-nm{display:flex;gap:14px;align-items:flex-start;padding:0 0 18px;position:relative}
+    #character .cpg-nm::before{content:"";position:absolute;left:8px;top:18px;bottom:0;width:2px;background:var(--border-2)}
+    #character .cpg-nm:last-child::before{display:none}
+    #character .cpg-nm .dot{width:18px;height:18px;flex:none;border-radius:50%;border:3px solid var(--bamboo);background:var(--bg-1,#14131c);margin-top:2px}
+    #character .cpg-nm.now .dot{background:var(--bamboo)}
+    #character .cpg-nm b{display:block;font-size:1rem;color:var(--ink)}
+    #character .cpg-nm small{color:var(--ink-3);font-size:.78rem}
     #character .cpg-tbl thead th{text-align:left;color:var(--ink-3);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:0 14px 10px;border-bottom:1px solid var(--border-2)}
     #character .cpg-tbl th.r,#character .cpg-tbl td.r{text-align:right}
     #character .cpg-tbl tbody td{padding:13px 14px;border-bottom:1px solid var(--border);font-size:.88rem}
@@ -2284,6 +2305,7 @@ async function tibiaFetch(path) {
       <div class="cpg-tabs" id="cpg-tabs">
         <button class="cpg-tab on" data-t="personagem">👤 Personagem</button>
         <button class="cpg-tab" data-t="mortes">💀 Mortes</button>
+        <button class="cpg-tab" data-t="nomes">🪪 Nomes anteriores <span class="bdg" style="display:none"></span></button>
         <button class="cpg-tab" data-t="rankings">🏆 Rankings</button>
         <button class="cpg-tab" data-t="historico">📈 Histórico <span class="bdg">em breve</span></button>
         <button class="cpg-tab" data-t="exp">⚡ Experiência <span class="bdg">em breve</span></button>
@@ -2291,6 +2313,7 @@ async function tibiaFetch(path) {
       <div class="cpg-card">
         <div class="cpg-panel on" data-p="personagem"></div>
         <div class="cpg-panel" data-p="mortes"></div>
+        <div class="cpg-panel" data-p="nomes"></div>
         <div class="cpg-panel" data-p="rankings"></div>
         <div class="cpg-panel" data-p="historico"></div>
         <div class="cpg-panel" data-p="exp"></div>
@@ -11559,7 +11582,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix47';
+window.TP_BUILD = '2026-11-29fix49';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -13172,13 +13195,46 @@ function cpgPersonagem(D){
 }
 function cpgMortes(D){
   var dd=D.deaths||[];var rows;
+  function esc(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function isPvp(d){return (d.killers||[]).some(function(k){return k&&k.player;});}
+  function cap(n){return n.replace(/^(a|an)\s+/i,'').replace(/\b([a-z])/g,function(x){return x.toUpperCase();});}
+  function why(d){var ks=(d.killers||[]).filter(function(k){return k&&k.name;}).map(function(k){return k.player?k.name:cap(k.name);});
+    if(!ks.length) return esc(d.reason);
+    var t=ks.length>1?ks.slice(0,-1).join(', ')+' e '+ks[ks.length-1]:ks[0];
+    var as=(d.assists||[]).filter(function(k){return k&&k.name;}).length;
+    return 'por '+esc(t)+(as?' <span style="color:var(--muted)">+'+as+' assist.</span>':'');}
+  var now=Date.now(),m30=0,pvp=0,cnt={};
+  dd.forEach(function(d){
+    var t=new Date(d.time||d.date).getTime(); if(!isNaN(t)&&now-t<=30*864e5) m30++;
+    if(isPvp(d)) pvp++;
+    (d.killers||[]).forEach(function(k){ if(!k||!k.name) return; var n=k.player?'Jogadores (PvP)':cap(k.name); cnt[n]=(cnt[n]||0)+1; });
+  });
   if(dd.length){rows=dd.map(function(d){return '<tr><td>'+cpgDT(d.time||d.date)+'</td>'+
     '<td class="r" style="color:var(--red);font-weight:700">nv '+d.level+'</td>'+
-    '<td>'+String(d.reason||'').replace(/</g,'&lt;')+'</td></tr>';}).join('');}
+    '<td>'+why(d)+(isPvp(d)?' <span class="cpg-pvp">PvP</span>':'')+'</td></tr>';}).join('');}
   else{rows='<tr><td colspan="3"><div class="cpg-empty">Sem mortes recentes 🎉</div></td></tr>';}
+  var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,5);
+  var sum=dd.length?'<div class="cpg-dsum">'+
+      '<div class="cpg-dst"><small>Mortes listadas</small><b>'+dd.length+'</b></div>'+
+      '<div class="cpg-dst"><small>Últimos 30 dias</small><b>'+m30+'</b></div>'+
+      '<div class="cpg-dst"><small>PvP</small><b>'+pvp+'</b></div>'+
+      '<div class="cpg-dst cpg-dtop"><small>Quem mais matou</small>'+top.map(function(n){return '<span>'+esc(n)+' <b>'+cnt[n]+'</b></span>';}).join('')+'</div>'+
+    '</div>':'';
   document.querySelector('#character [data-p="mortes"]').innerHTML=
-    '<h2>💀 Mortes <span class="upd">últimas registradas</span></h2>'+
+    '<h2>💀 Mortes <span class="upd">as que o Tibia ainda mostra</span></h2>'+sum+
     '<table class="cpg-tbl"><thead><tr><th>Quando</th><th class="r">Level</th><th>Motivo</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function cpgNomes(D){
+  var c=D.character||{};var fn=c.former_names||[];
+  function esc(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  var html='<div class="cpg-names">'+
+    '<div class="cpg-nm now"><span class="dot"></span><div><b>'+esc(c.name)+'</b><small>Nome atual</small></div></div>'+
+    fn.map(function(n){return '<div class="cpg-nm"><span class="dot"></span><div><b>'+esc(n)+'</b><small>Nome anterior</small></div></div>';}).join('')+
+    '</div>';
+  if(!fn.length) html+='<div class="cpg-empty">Este personagem não tem nomes anteriores registrados no Tibia.</div>';
+  if(c.former_worlds&&c.former_worlds.length) html+='<div class="cpg-soon" style="margin-top:14px">Mundos anteriores: <b>'+c.former_worlds.map(esc).join(', ')+'</b></div>';
+  document.querySelector('#character [data-p="nomes"]').innerHTML='<h2>🪪 Nomes anteriores <span class="upd">via TibiaData</span></h2>'+html;
+  var tb=document.querySelector('#character .cpg-tab[data-t="nomes"] .bdg'); if(tb){ tb.textContent=fn.length; tb.style.display=fn.length?'':'none'; }
 }
 function cpgRankings(){
   document.querySelector('#character [data-p="rankings"]').innerHTML=
@@ -13196,7 +13252,7 @@ function cpgSoon(name){
   document.querySelector('#character [data-p="'+name+'"]').innerHTML='<h2>'+m[0]+'</h2>'+
     '<div class="cpg-soon">'+m[1]+'<br><br>Fica pronto quando ligarmos o <b>rastreador de personagem</b> (job diário no Supabase).</div>';
 }
-function cpgRenderAll(D){CPG_LAST=D;cpgHero(D);cpgPersonagem(D);cpgMortes(D);cpgRankings();cpgSoon('historico');cpgSoon('exp');
+function cpgRenderAll(D){CPG_LAST=D;cpgHero(D);cpgPersonagem(D);cpgMortes(D);cpgNomes(D);cpgRankings();cpgSoon('historico');cpgSoon('exp');
   document.getElementById('cpg-body').style.display='block';
   document.getElementById('cpg-placeholder').style.display='none';}
 async function cpgGo(){
@@ -16938,7 +16994,11 @@ window.ewCalc = function() {
 
   const nRegular  = remAfterD > 0 ? Math.ceil(remAfterD / REGULAR_CH) : 0;
 
-  const counts = [nLasting, nDurable, nRegular];
+  // Modo de cargas: 'auto' combina os tipos; os demais usam só o tipo escolhido.
+  let counts = [nLasting, nDurable, nRegular];
+  if (mode === 'lasting') counts = [Math.ceil(effCharges / LASTING_CH), 0, 0];
+  else if (mode === 'durable') counts = [0, Math.ceil(effCharges / DURABLE_CH), 0];
+  else if (mode === 'regular') counts = [0, 0, Math.ceil(effCharges / REGULAR_CH)];
 
   // Exibe armas com badges
   const ids = ['ew-lasting-cnt','ew-durable-cnt','ew-regular-cnt'];
@@ -16960,11 +17020,9 @@ window.ewCalc = function() {
   document.getElementById('ew-time-m').textContent = tm.m;
 
   // Custo — escolhe o tipo mostrado baseado em modo
-  const wIdx = mode === 'lasting' ? 0 : mode === 'durable' ? 1 : mode === 'regular' ? 2 : 0;
-  const w = WEAPONS[wIdx];
-  const cnt = counts[wIdx];
-  const costGp = cnt * w.gpNpc;
-  const costTc = cnt * w.tc;
+  // Custo total = soma de todas as armas sugeridas (antes só contava Lasting e dava 0 sem Lasting)
+  const costGp = counts.reduce((t, c, i) => t + c * WEAPONS[i].gpNpc, 0);
+  const costTc = counts.reduce((t, c, i) => t + c * WEAPONS[i].tc, 0);
   // Custo em gp se comprar com TC ao preço de equilíbrio
   // Usuário pode ajustar o TC price
   const tcPrice = parseInt(document.getElementById('ew-tcprice')?document.getElementById('ew-tcprice').value:13889)||13889;
@@ -22802,6 +22860,7 @@ window.tpLoadJornada=async function(){
         {l:'Bestiary',p:'bestiary',i:'tpBestiaryLoad'},{l:'Store',p:'store',i:'tpStoreLoad'},
         {l:'Meu Perfil',p:'profile'},{l:'Visão geral',p:'dashboard'},{l:'Histórico de hunts',p:'pthistory'},{l:'Dados Pessoais',p:'__dados__'},{l:'Sobre nós',p:'about'}
       ];
+      window.tpTopTools=TOOLS;
       function norm(x){ return (x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
       var si=document.getElementById('tp-tn-search-input');
       var sp=document.getElementById('tp-tn-search-pop');
@@ -23800,6 +23859,72 @@ window.tpLoadJornada=async function(){
   window.tpBazarOnAuth=function(){ _bzCharsFetched=false; ensureChars(); var s=document.getElementById('bazar'); if(s&&s.classList.contains('active')){ BZ.view='feed'; render(); loadFeed(); } };
 })();
 
+</script>
+<script>
+/* Ctrl+K: paleta de busca rápida (ferramentas + personagem) */
+(function(){
+  try{
+    var st=document.createElement('style');
+    st.textContent='#tp-cmdk{position:fixed;inset:0;z-index:9999;display:none;background:rgba(6,5,10,.72);padding:12vh 16px 16px}'
+      +'#tp-cmdk.open{display:block}'
+      +'#tp-cmdk .pal{max-width:600px;margin:0 auto;background:var(--bg-1,#14131c);border:1px solid var(--border-2,#37344a);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}'
+      +'#tp-cmdk .q{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border,#2b2938)}'
+      +'#tp-cmdk .q input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ink,#eae8f2);font-size:1.05rem;font-weight:500;font-family:inherit}'
+      +'#tp-cmdk kbd{font:500 .68rem ui-monospace,monospace;border:1px solid var(--border-2,#37344a);border-radius:5px;padding:1px 6px;color:var(--ink-3,#8f8ba0)}'
+      +'#tp-cmdk .ls{max-height:52vh;overflow:auto;padding:6px 8px}'
+      +'#tp-cmdk .gt{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted,#63607a);padding:8px 10px 4px}'
+      +'#tp-cmdk .it{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--ink-2,#bfbccb);cursor:pointer;font-size:.9rem}'
+      +'#tp-cmdk .it.on{background:var(--bamboo-dim,#211a3d);color:var(--ink,#eae8f2)}'
+      +'#tp-cmdk .it small{margin-left:auto;color:var(--muted,#63607a);font-size:.75rem}'
+      +'#tp-cmdk .ft{display:flex;gap:14px;flex-wrap:wrap;padding:9px 16px;border-top:1px solid var(--border,#2b2938);font-size:.75rem;color:var(--muted,#63607a)}'
+      +'#tp-cmdk .em{padding:14px 10px;color:var(--ink-3,#8f8ba0);font-size:.85rem}';
+    document.head.appendChild(st);
+    var ov=document.createElement('div'); ov.id='tp-cmdk'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Busca rápida');
+    ov.innerHTML='<div class="pal"><div class="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tp-cmdk-in" placeholder="Buscar ferramenta ou personagem…" autocomplete="off" aria-label="Buscar"><kbd>Esc</kbd></div><div class="ls" id="tp-cmdk-ls"></div><div class="ft"><span><kbd>↑↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Ctrl K</kbd> abre de qualquer página</span></div></div>';
+    document.body.appendChild(ov);
+    var inp=ov.querySelector('#tp-cmdk-in'), ls=ov.querySelector('#tp-cmdk-ls'), items=[], sel=0;
+    function norm(x){ return (x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+    function esc(x){ return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+    function render(){
+      var raw=inp.value.trim(), q=norm(raw), tools=window.tpTopTools||[];
+      var res=q?tools.filter(function(t){return norm(t.l).indexOf(q)>=0;}):tools.slice(0,8);
+      items=[]; var h='';
+      if(res.length){ h+='<div class="gt">Ferramentas e páginas</div>'; res.slice(0,8).forEach(function(t){ items.push({k:'page',t:t}); h+='<div class="it" data-i="'+(items.length-1)+'">'+esc(t.l)+'<small>abrir</small></div>'; }); }
+      if(raw.length>=2){ h+='<div class="gt">Personagem</div>'; items.push({k:'char',n:raw}); h+='<div class="it" data-i="'+(items.length-1)+'">Buscar personagem "'+esc(raw)+'"<small>TibiaData</small></div>'; }
+      if(!items.length) h='<div class="em">Nada encontrado.</div>';
+      ls.innerHTML=h; sel=0; paint();
+    }
+    function paint(){ var els=ls.querySelectorAll('.it'); els.forEach(function(e,i){ e.classList.toggle('on',i===sel); }); if(els[sel]&&els[sel].scrollIntoView) els[sel].scrollIntoView({block:'nearest'}); }
+    function pick(i){
+      var it=items[i]; if(!it) return; close();
+      if(it.k==='page'){
+        var t=it.t;
+        if(t.p==='__dados__'){ if(window.tpAccountPage) tpAccountPage('dados'); }
+        else { if(window.showPage) showPage(t.p); if(t.i&&typeof window[t.i]==='function') window[t.i](); }
+      } else {
+        if(window.showPage) showPage('character');
+        var c=document.getElementById('cpg-q'); if(c) c.value=it.n;
+        if(typeof window.cpgGo==='function') window.cpgGo();
+      }
+    }
+    function open(){ ov.classList.add('open'); inp.value=''; render(); setTimeout(function(){ inp.focus(); },0); }
+    function close(){ ov.classList.remove('open'); }
+    window.tpCmdK=open;
+    inp.addEventListener('input',render);
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'){ e.preventDefault(); if(items.length){ sel=(sel+1)%items.length; paint(); } }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); if(items.length){ sel=(sel-1+items.length)%items.length; paint(); } }
+      else if(e.key==='Enter'){ e.preventDefault(); pick(sel); }
+      else if(e.key==='Escape'){ e.preventDefault(); close(); }
+    });
+    ls.addEventListener('mousemove',function(e){ var el=e.target.closest('.it'); if(el){ var i=+el.getAttribute('data-i'); if(i!==sel){ sel=i; paint(); } } });
+    ls.addEventListener('click',function(e){ var el=e.target.closest('.it'); if(el) pick(+el.getAttribute('data-i')); });
+    ov.addEventListener('mousedown',function(e){ if(e.target===ov) close(); });
+    document.addEventListener('keydown',function(e){
+      if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){ e.preventDefault(); if(ov.classList.contains('open')) close(); else open(); }
+    });
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
