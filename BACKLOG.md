@@ -11,7 +11,8 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 - [ ] Espelho tibiadata.bytewizards.de responde 404 em tudo e o worker do Cloudflare deu 502 em 29/11: rever fallback.
 - [x] fix50: Exercise Weapons redesenhada (mockup tela 5), link compartilhável #ew=..., custo por arma; páginas novas Stamina, Level e exp, Exp share.
 - [ ] Bless e Treino offline: faltam fórmulas atuais confiáveis (TibiaQA é de 2019-2022). Conferir no jogo/TibiaWiki antes de fazer.
-- [x] Calendário de eventos oficiais (fix52): card no topo da home com contagem regressiva. Datas em `TP_OFFICIAL_EVENTS` (index.html), atualizar a cada evento novo. Notícias continuam no fim da página.
+- [x] Calendário de eventos oficiais (fix52): card no topo da home com contagem regressiva. Datas em `TP_OFFICIAL_EVENTS` (index.html), atualizar a cada evento novo. Notícias oficiais (TibiaData /v4/news/latest) subiram para logo abaixo dos eventos em cards (fix53); data sem fuso corrigida. fix54: notícias do Tibia.com traduzidas automaticamente (Google gtx, fallback MyMemory, cache em localStorage). fix55: abas TibiaBR (WP REST API, CORS aberto, com imagem) e Tibia.com traduzido; padrão TibiaBR.
+- [ ] Monetização: avaliar premium leve + doação com selo + pedido de fansite oficial CipSoft (sugestão 29/11, aguarda decisão).
 - [x] fix49: Ctrl+K abre paleta de busca (ferramentas + personagem); spinners viraram o dado em pixel art; Personagem ganhou resumo de mortes (30 dias, PvP, quem mais matou, motivo em PT) e aba Nomes anteriores.
 - [x] fix48: Exercise Weapons mostrava 0 gp/0 TC (custo só contava Lasting) e o seletor Cargas não mudava a quantidade.
 - [x] (fix50) Exercise Weapons: link compartilhável, preço em R$/TC por mundo, todas as skills por vocação, polir visual (fonte mono, slider laranja, % duplicado). Comparado com Intibia.

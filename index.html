@@ -1966,6 +1966,58 @@ async function tibiaFetch(path) {
       <div id="tp-offev-list"></div>
     </div>
 
+    <!-- Últimas notícias do Tibia (fix53: subiu para o topo, abaixo dos eventos) -->
+    <div class="tpnw reveal">
+      <div class="tpev-hd"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg>Últimas notícias do Tibia</h3><div class="tpnw-src" role="tablist"><button type="button" data-src="br" onclick="tpNewsSrc('br')">TibiaBR</button><button type="button" data-src="of" onclick="tpNewsSrc('of')">Tibia.com (traduzido)</button></div></div>
+      <div class="tpnw-pane" data-pane="br">
+        <div class="api-loading" id="home-newsbr-loading"><div class="spinner"></div> Carregando notícias...</div>
+        <div id="home-newsbr-container" class="tpnw-grid"></div>
+        <a class="tpnw-all" href="https://www.tibiabr.com/" target="_blank" rel="noopener">Mais no TibiaBR →</a>
+      </div>
+      <div class="tpnw-pane" data-pane="of" style="display:none">
+        <div class="api-loading" id="home-news-loading"><div class="spinner"></div> Carregando notícias...</div>
+        <div id="home-news-container" class="tpnw-grid"></div>
+        <a class="tpnw-all" href="https://www.tibia.com/news/?subtopic=latestnews" target="_blank" rel="noopener">Ver todas no Tibia.com →</a>
+      </div>
+      <script>
+      (function(){
+        window.tpNewsSrc = function(src){
+          document.querySelectorAll('.tpnw-src button').forEach(function(b){ b.classList.toggle('on', b.dataset.src===src); });
+          document.querySelectorAll('.tpnw-pane').forEach(function(p){ p.style.display = p.dataset.pane===src ? '' : 'none'; });
+          try{ localStorage.setItem('tpNewsSrc', src); }catch(e){}
+        };
+        var esc=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+        var txt=function(h){var d=document.createElement('div');d.innerHTML=String(h||'');return (d.textContent||'').replace(/\s+/g,' ').trim();};
+        var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+        var fmt=function(d){var x=new Date(d);return isNaN(x)?'':x.getDate()+' '+meses[x.getMonth()]+' '+x.getFullYear();};
+        async function loadBr(){
+          var box=document.getElementById('home-newsbr-container'), ld=document.getElementById('home-newsbr-loading');
+          try{
+            var r=await fetch('https://www.tibiabr.com/wp-json/wp/v2/posts?per_page=3&_fields=date,link,title,excerpt,jetpack_featured_media_url');
+            if(!r.ok) throw new Error('HTTP '+r.status);
+            var posts=await r.json();
+            if(ld) ld.style.display='none';
+            box.innerHTML=posts.map(function(p){
+              var ex=txt(p.excerpt&&p.excerpt.rendered); if(ex.length>170) ex=ex.slice(0,170).replace(/\s+\S*$/,'')+'…';
+              var img=p.jetpack_featured_media_url;
+              return '<a class="tpnw-it" href="'+esc(p.link)+'" target="_blank" rel="noopener">'
+                +(img?'<img class="tpnw-img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'')
+                +'<div class="tpnw-meta"><span class="news-tag">TibiaBR</span><span>'+fmt(p.date)+'</span></div>'
+                +'<h4>'+esc(txt(p.title&&p.title.rendered))+'</h4>'+(ex?'<p>'+esc(ex)+'</p>':'')
+                +'<span class="tpnw-go">Ler no TibiaBR →</span></a>';
+            }).join('');
+          }catch(e){
+            if(ld) ld.style.display='none';
+            box.innerHTML='<p style="font-size:.85rem;color:var(--muted)">Não foi possível carregar as notícias do TibiaBR agora.</p>';
+          }
+        }
+        var pref='br'; try{ pref=localStorage.getItem('tpNewsSrc')||'br'; }catch(e){}
+        tpNewsSrc(pref==='of'?'of':'br');
+        loadBr();
+      })();
+      </script>
+    </div>
+
     <style>
       .hm-cat{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:10px;margin:0 0 14px}
       .hm-cat .l{flex:1;height:1px;background:var(--border)}
@@ -2148,15 +2200,6 @@ async function tibiaFetch(path) {
     })();
     </script>
 
-    <!-- ÚLTIMAS NOTÍCIAS DO TIBIA -->
-    <div class="reveal" style="margin-top:2.2rem">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
-        <div class="tool-label" style="margin-bottom:0">Últimas notícias do Tibia</div>
-        <a href="https://www.tibia.com/news/?subtopic=latestnews" target="_blank" rel="noopener" style="font-size:.78rem;color:var(--bamboo);font-weight:500;text-decoration:none">Ver todas →</a>
-      </div>
-      <div class="api-loading" id="home-news-loading"><div class="spinner"></div> Carregando notícias...</div>
-      <div id="home-news-container"></div>
-    </div>
   </section>
 
   <!-- ─── MEMBERS ─── -->
@@ -11516,7 +11559,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix52';
+window.TP_BUILD = '2026-11-29fix55';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -15486,7 +15529,7 @@ async function loadHomeNews() {
 
     const fmtDate = (d) => {
       if (!d) return '';
-      const dt = new Date(d);
+      const dt = new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d);
       if (isNaN(dt)) return d;
       const dias  = ['dom','seg','ter','qua','qui','sex','sáb'];
       const meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -15494,21 +15537,34 @@ async function loadHomeNews() {
     };
 
     // Render immediately with preview text (news field = truncated content)
+    const esc = (t) => String(t||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    window.tpTranslatePt = window.tpTranslatePt || (async (txt) => {
+      txt = String(txt||'').trim(); if (!txt) return '';
+      const key = 'tpTr:' + txt.length + ':' + txt.slice(0,60);
+      try { const c = localStorage.getItem(key); if (c) return c; } catch(e){}
+      let out = '';
+      try {
+        const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=' + encodeURIComponent(txt));
+        if (r.ok) { const j = await r.json(); out = (j[0]||[]).map(x => x && x[0] || '').join(''); }
+      } catch(e){}
+      if (!out) try {
+        const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|pt-BR&q=' + encodeURIComponent(txt.slice(0,450)));
+        if (r.ok) { const j = await r.json(); out = j?.responseData?.translatedText || ''; }
+      } catch(e){}
+      if (out) { try { localStorage.setItem(key, out); } catch(e){} }
+      return out;
+    });
     const renderItems = (items) => {
-      container.innerHTML = items.map((n, i) => {
-        // "news" field is already a preview snippet (truncated with "...")
-        const preview = (n.news || '').replace(/<[^>]+>/g,' ').trim();
-        const isFirst = i === 0;
-        return `
-        <div style="padding-bottom:.9rem;margin-bottom:.9rem;${i < items.length-1 ? 'border-bottom:1px solid var(--rule)' : ''}">
-          <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;flex-wrap:wrap">
-            <span class="news-tag">${catIcon[n.category]||''} ${typeLabel[n.type]||'Notícia'}</span>
-            <span class="news-date" style="margin-bottom:0">${fmtDate(n.date)}</span>
-          </div>
-          ${n.title ? `<div style="font-family:'Playfair Display',serif;font-weight:700;font-size:${isFirst?'1.05rem':'.9rem'};color:var(--ink);line-height:1.3;margin-bottom:.3rem">${n.title}</div>` : ''}
-          ${preview ? `<p style="font-size:.8rem;color:var(--muted);font-weight:300;line-height:1.55;margin-bottom:.4rem">${preview}</p>` : ''}
-          <a href="${n.url||'#'}" target="_blank" style="font-size:.75rem;color:var(--bamboo);font-weight:500;text-decoration:none">Ler no Tibia.com →</a>
-        </div>`;
+      container.innerHTML = items.map((n) => {
+        const raw = (n.content || n.news || '').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+        const preview = raw.length > 170 ? raw.slice(0,170).replace(/\s+\S*$/,'') + '…' : raw;
+        const title = n.title || '';
+        return `<a class="tpnw-it" href="${esc(n.url||'https://www.tibia.com/news/?subtopic=latestnews')}" target="_blank" rel="noopener">
+          <div class="tpnw-meta"><span class="news-tag">${catIcon[n.category]||''} ${typeLabel[n.type]||'Notícia'}</span><span>${fmtDate(n.date)}</span></div>
+          ${title ? `<h4>${esc(title)}</h4>` : ''}
+          ${preview ? `<p>${esc(preview)}</p>` : ''}
+          <span class="tpnw-go">${n.ptAuto ? '<span class="tpnw-auto">Tradução automática · </span>' : ''}Ler original no Tibia.com →</span>
+        </a>`;
       }).join('');
     };
 
@@ -15536,6 +15592,16 @@ async function loadHomeNews() {
     });
 
     renderItems(enriched);
+
+    // fix54: tradução automática para PT-BR (Google gtx, fallback MyMemory), com cache local por notícia
+    try {
+      const translated = await Promise.all(enriched.map(async n => {
+        const raw = (n.content || n.news || '').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0, 220);
+        const [t, c] = await Promise.all([tpTranslatePt(n.title || ''), tpTranslatePt(raw)]);
+        return (t || c) ? { ...n, title: t || n.title, content: c || n.content, ptAuto: true } : n;
+      }));
+      renderItems(translated);
+    } catch(e) { /* mantém em inglês */ }
 
   } catch(err) {
     console.warn('News error:', err);
@@ -16537,6 +16603,25 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .gs-count{font-size:.78rem;color:var(--muted);margin-left:auto}
 .gs-mlink{color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer}
 .gs-mlink:hover{color:var(--bamboo-light)}
+.tpnw{margin:0 0 1.5rem}
+.tpnw-src{display:inline-flex;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
+.tpnw-src button{border:0;background:none;color:var(--ink-3);font:600 .76rem Inter,sans-serif;padding:6px 11px;border-radius:7px;cursor:pointer}
+.tpnw-src button.on{background:var(--bamboo);color:#fff}
+.tpnw-img{width:calc(100% + 32px);margin:-14px -16px 4px;height:130px;object-fit:cover;border-radius:14px 14px 0 0;background:var(--bg-3,#23212f)}
+.tpnw-pane>.tpnw-all{display:inline-block;margin-top:10px}
+.tpnw-it{overflow:hidden}
+
+.tpnw-all{font-size:.78rem;color:var(--bamboo-light,var(--bamboo));font-weight:500;text-decoration:none}
+.tpnw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.tpnw-it{display:flex;flex-direction:column;gap:6px;background:var(--bg-2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.tpnw-it:hover{border-color:var(--bamboo);transform:translateY(-2px)}
+.tpnw-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.7rem;color:var(--muted)}
+.tpnw-meta .news-tag{margin:0}
+.tpnw-it h4{margin:0;font-size:.95rem;line-height:1.3;color:var(--ink)}
+.tpnw-it p{margin:0;font-size:.8rem;line-height:1.5;color:var(--ink-3)}
+.tpnw-auto{color:var(--muted);font-weight:400}
+.tpnw-go{margin-top:auto;font-size:.74rem;color:var(--bamboo-light,var(--bamboo));font-weight:500}
+@media (max-width:860px){.tpnw-grid{grid-template-columns:1fr}}
 .tpev{background:linear-gradient(180deg,#1d1830,var(--bg-2));border:1px solid var(--border-2);border-radius:16px;padding:16px 18px;margin:1rem 0 1.5rem}
 .tpev-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .tpev-hd h3{display:flex;align-items:center;gap:8px;margin:0;font-size:1.05rem;color:var(--ink)}
