@@ -11537,7 +11537,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix59';
+window.TP_BUILD = '2026-11-29fix60';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -24335,22 +24335,56 @@ window.TP_OFFICIAL_EVENTS=[
 </script>
 <script>
 /* ═══ Página de notícias (fix57): lista + leitor com tradução automática ═══ */
-    window.tpTranslatePt = window.tpTranslatePt || (async (txt) => {
-      txt = String(txt||'').trim(); if (!txt) return '';
-      const key = 'tpTr:' + txt.length + ':' + txt.slice(0,60);
-      try { const c = localStorage.getItem(key); if (c) return window.tpTrFix ? window.tpTrFix(c) : c; } catch(e){}
-      let out = '';
-      try {
-        const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=' + encodeURIComponent(txt));
-        if (r.ok) { const j = await r.json(); out = (j[0]||[]).map(x => x && x[0] || '').join(''); }
-      } catch(e){}
-      if (!out) try {
-        const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|pt-BR&q=' + encodeURIComponent(txt.slice(0,450)));
-        if (r.ok) { const j = await r.json(); out = j?.responseData?.translatedText || ''; }
-      } catch(e){}
-      if (out) { try { localStorage.setItem(key, out); } catch(e){} }
-      return (out && window.tpTrFix) ? window.tpTrFix(out) : out;
-    });
+/* fix60: termos do jogo (magias, criaturas, itens) ficam com o nome original na tradução.
+   Lista: magias e criaturas da TibiaData (cache 7 dias) + nomes de itens já presentes no site. */
+(function(){
+  var COMMON={Light:1,Haste:1,Food:1,Challenge:1,Cure:1,Magic:1,Summon:1,Levitate:1,Invisible:1,Recovery:1,Bats:1,Rats:1,Wolves:1,Bears:1,Snakes:1,Spiders:1,Deer:1,Dogs:1,Cats:1,Pigs:1,Sheep:1,Rabbits:1,Ghosts:1,Dragons:1,Demons:1,Humans:1,Elves:1,Dwarfs:1,Trolls:1,Orcs:1,Chickens:1,Fish:1,Squirrels:1,Bugs:1,Wasps:1,Badgers:1,Crabs:1,Frogs:1,Lions:1,Tigers:1,Elephants:1,Horses:1,Monks:1,Hunters:1,Bandits:1,Pirates:1,Witches:1,Warlocks:1,Wizards:1,Priests:1,Novices:1,Thieves:1,Butterflies:1,Seagulls:1,Penguins:1,Skeletons:1,Zombies:1,Mummies:1,Vampires:1,Ghouls:1,Crocodiles:1,Scorpions:1,Beholders:1,Werewolves:1,Gargoyles:1,Golems:1,Banshees:1,Undead:1,Elementals:1,Giants:1};
+  var terms=null, re=null;
+  function build(list){
+    var seen={}, arr=[];
+    list.forEach(function(t){ t=String(t||'').trim(); if(t.length<4 || seen[t] || COMMON[t] || !/^[A-Z]/.test(t) || /[%]/.test(t)) return; seen[t]=1; arr.push(t); });
+    arr.sort(function(a,b){ return b.length-a.length; });
+    terms=arr;
+    re=arr.length ? new RegExp('(?<![A-Za-z])('+arr.map(function(t){ return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }).join('|')+')(?![A-Za-z])','g') : null;
+  }
+  async function load(){
+    var spells=[], creatures=[];
+    try{ var c=JSON.parse(localStorage.getItem('tpTrTerms')||'null'); if(c && Date.now()-c.t<7*864e5){ spells=c.s; creatures=c.c; } }catch(e){}
+    if(!spells.length && typeof tibiaFetch==='function'){
+      try{ var s=await tibiaFetch('/v4/spells'); spells=((s&&s.spells&&s.spells.spell_list)||[]).map(function(x){ return x.name; }); }catch(e){}
+      try{ var cr=await tibiaFetch('/v4/creatures'); creatures=((cr&&cr.creatures&&cr.creatures.creature_list)||[]).map(function(x){ return x.name; }).filter(function(n){ return / /.test(n) || n.length>=7; }); }catch(e){}
+      if(spells.length){ try{ localStorage.setItem('tpTrTerms', JSON.stringify({t:Date.now(), s:spells, c:creatures})); }catch(e){} }
+    }
+    var items=Object.keys(window.DT_MARKET_IDS||{}).filter(function(n){ return / /.test(n) && !/'S\b/.test(n); });
+    var extra=['Rapid Respawn','Double XP','Double Skill','Winter Update','Summer Update','Wheel of Destiny','Gem Atelier','Fragment Workshop','Exaltation Forge','Exercise Weapon','Exercise Weapons','Prey','Hunting Task','Bounty Task','Bounty Tasks','Elite Bounty','Weekly Task','Weekly Tasks','Bounty Talisman','Hunting Task Shop','Imbuement','Imbuements','Bestiary','Bosstiary','Charm','Charms','Soulpit','Soul Pit','Animus Mastery','Tibia Coins','Tibia Drome','Rookgaard','Dawnport'];
+    build(spells.concat(creatures, items, extra));
+  }
+  var ready=load();
+  window.tpTrProtect=async function(txt){
+    try{ await Promise.race([ready, new Promise(function(r){ setTimeout(r,4000); })]); }catch(e){}
+    if(!re) return {t:txt, r:function(x){ return x; }};
+    var map=[];
+    var t=txt.replace(re, function(m){ map.push(m); return 'ZQX'+(map.length); });
+    return {t:t, r:function(x){ return String(x||'').replace(/ZQX\s?(\d+)/gi, function(_,n){ return map[+n-1]||_; }); }};
+  };
+})();
+window.tpTranslatePt = async (txt) => {
+  txt = String(txt||'').trim(); if (!txt) return '';
+  const key = 'tpTr2:' + txt.length + ':' + txt.slice(0,60) + ':' + txt.slice(-20);
+  try { const c = localStorage.getItem(key); if (c) return window.tpTrFix ? window.tpTrFix(c) : c; } catch(e){}
+  const P = window.tpTrProtect ? await window.tpTrProtect(txt) : {t:txt, r:x=>x};
+  let out = '';
+  try {
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=' + encodeURIComponent(P.t));
+    if (r.ok) { const j = await r.json(); out = (j[0]||[]).map(x => x && x[0] || '').join(''); }
+  } catch(e){}
+  if (!out) try {
+    const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|pt-BR&q=' + encodeURIComponent(P.t.slice(0,450)));
+    if (r.ok) { const j = await r.json(); out = j?.responseData?.translatedText || ''; }
+  } catch(e){}
+  if (out) { out = P.r(out); try { localStorage.setItem(key, out); } catch(e){} }
+  return (out && window.tpTrFix) ? window.tpTrFix(out) : out;
+};
 (function(){
   var NW={items:null,filter:'all',loading:false};
   var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -24424,15 +24458,24 @@ window.TP_OFFICIAL_EVENTS=[
     return d;
   }
   async function translateDom(root){
-    var blocks=[].slice.call(root.querySelectorAll('p,li,h1,h2,h3,h4,h5,td,th,figcaption,blockquote,div')).filter(function(el){
-      return !el.querySelector('p,li,h1,h2,h3,h4,h5,td,th,div,blockquote,table,ul,ol') && (el.textContent||'').trim().length>1;
+    var INL={A:1,B:1,STRONG:1,EM:1,I:1,U:1,SPAN:1,BR:1,IMG:1,SMALL:1,FONT:1,SUP:1,SUB:1,CODE:1,S:1,MARK:1};
+    var jobs=[];
+    [root].concat([].slice.call(root.querySelectorAll('*'))).forEach(function(el){
+      if(INL[el.tagName] || el.tagName==='TABLE' || el.tagName==='TBODY' || el.tagName==='THEAD' || el.tagName==='TR' || el.tagName==='UL' || el.tagName==='OL') return;
+      var run=[]; var kids=[].slice.call(el.childNodes);
+      var flush=function(){ if(run.length){ var tx=run.map(function(n){ return n.textContent; }).join('').replace(/\s+/g,' ').trim(); if(tx.length>1 && /[A-Za-z]/.test(tx)) jobs.push({el:el,nodes:run.slice(),text:tx}); run=[]; } };
+      kids.forEach(function(n){ if(n.nodeType===3 || (n.nodeType===1 && INL[n.tagName])) run.push(n); else flush(); });
+      flush();
     });
-    if(!blocks.length && (root.textContent||'').trim()) blocks=[root];
-    await pool(blocks, 4, async function(el){
-      var src=(el.textContent||'').replace(/\s+/g,' ').trim(); if(src.length>1800) return;
-      var imgs=[].slice.call(el.querySelectorAll('img'));
-      var r2=await tr(src); if(!r2) return;
-      el.textContent=r2; for(var i=imgs.length-1;i>=0;i--) el.insertBefore(imgs[i], el.firstChild);
+    await pool(jobs, 4, async function(j){
+      if(j.text.length>1800) return;
+      var r=await tr(j.text); if(!r) return;
+      var imgs=[]; j.nodes.forEach(function(n){ if(n.nodeType===1){ if(n.tagName==='IMG') imgs.push(n); else [].push.apply(imgs, n.querySelectorAll('img')); } });
+      var first=j.nodes[0]; if(!first.parentNode) return;
+      var tn=document.createTextNode(r+' ');
+      j.el.insertBefore(tn, first);
+      imgs.forEach(function(im){ j.el.insertBefore(im, tn); });
+      j.nodes.forEach(function(n){ if(n.parentNode===j.el) j.el.removeChild(n); });
     });
   }
   var curId=null;
@@ -24452,7 +24495,7 @@ window.TP_OFFICIAL_EVENTS=[
       art.innerHTML='<div class="tpnw-meta"><span class="news-tag">'+(TYPE[a.type||meta.type]||'Notícia')+'</span><span>'+esc(CAT[a.category||meta.category]||'')+'</span><span>'+fmt(a.date||meta.date)+'</span></div>'
         +'<h1 class="nwp-title">'+esc(a.title||meta.title||'Aviso')+'</h1>'
         +'<div class="nwp-tools"><span class="nwp-st">Traduzindo...</span><button type="button" class="nwp-tg" data-lang="en">Ver original em inglês</button><a href="'+esc(a.url||('https://www.tibia.com/news/?subtopic=newsarchive&id='+id))+'" target="_blank" rel="noopener">Abrir no Tibia.com →</a></div>'
-        +'<div class="nwp-body"></div><p class="nwp-src">Fonte: Tibia.com (CipSoft). Tradução automática; nomes de itens e criaturas podem sair diferentes do jogo.</p>';
+        +'<div class="nwp-body"></div><p class="nwp-src">Fonte: Tibia.com (CipSoft). Tradução automática; nomes de magias, criaturas e itens ficam em inglês, como no jogo.</p>';
       var body=art.querySelector('.nwp-body'); body.appendChild(orig.cloneNode(true));
       var showing='en';
       var btn=art.querySelector('.nwp-tg'), st=art.querySelector('.nwp-st');
