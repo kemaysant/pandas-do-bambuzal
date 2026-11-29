@@ -1775,6 +1775,7 @@ async function tibiaFetch(path) {
       <div style="position:relative">
         <button class="tp-tn-item" data-tn="com" data-dd="com">Comunidade <span class="tp-tn-cav">▼</span></button>
         <div class="tp-pop tp-dd" id="tp-dd-com">
+          <a class="tp-lnk" data-page="members">Membros da guild</a>
           <a class="tp-lnk" data-page="agenda" data-init="tpAgendaLoad">Agenda</a>
           <a class="tp-lnk" data-page="creators" data-init="tpCreatorsLoad">Criadores</a>
           <a class="tp-lnk" data-page="bazar" data-init="tpBazarInit">Bazar</a>
@@ -5009,7 +5010,7 @@ PlayerName (Leader)
   <section class="page-section" id="privacy">
     <div class="legal">
       <h2 class="sec-title">Política de Privacidade</h2>
-      <p class="legal-updated">Última atualização: 1 de outubro de 2026</p>
+      <p class="legal-updated">Última atualização: 29 de novembro de 2026</p>
 
       <p>O <strong>Tibia&nbsp;Panda</strong> é um conjunto de ferramentas gratuitas feito pela e para a comunidade de Tibia. A gente leva a sua privacidade a sério e coleta o mínimo necessário pra as ferramentas funcionarem. Esta política explica, em bom português, quais dados tratamos, por quê, e quais são os seus direitos.</p>
 
@@ -5036,10 +5037,10 @@ PlayerName (Leader)
       <p>Os dados da sua conta e do seu perfil ficam no <b>Supabase</b>, nosso provedor de banco de dados e autenticação, em servidores na <b>região do Brasil</b>.</p>
 
       <h3>Compartilhamento</h3>
-      <p>Nós <b>não vendemos nem alugamos</b> os seus dados. Compartilhamos apenas com os provedores que fazem o site funcionar: o <b>Supabase</b> (banco de dados e login) e o <b>Google Fonts</b> (que carrega as fontes do site a partir do Google). Além disso, ao buscar informações e imagens de Tibia, o <b>seu navegador</b> contata fontes externas como TibiaData, TibiaWiki, tibiamarket.top, TibiaRoute, hunt-analyser, intibia e exevopan, que podem receber o seu IP — são os mesmos acessos que você faria ao visitar essas fontes diretamente. O seu perfil público (apelido, personagens, rankings) só aparece para outras pessoas <b>conforme as suas preferências de privacidade</b>.</p>
+      <p>Nós <b>não vendemos nem alugamos</b> os seus dados. Compartilhamos apenas com os provedores que fazem o site funcionar: o <b>Supabase</b> (banco de dados e login) o <b>Google Fonts</b> (que carrega as fontes do site a partir do Google), o <b>Google Analytics</b> (estatísticas de visitas: páginas vistas, origem do acesso, tipo de aparelho) e o <b>Microsoft Clarity</b> (mapas de calor e gravação anônima da navegação — cliques, rolagem e movimento do mouse — pra gente achar bugs e melhorar a usabilidade). Essas duas ferramentas de medição não recebem o seu e-mail nem os dados da sua conta, e não usamos nada disso para publicidade. Além disso, ao buscar informações e imagens de Tibia, o <b>seu navegador</b> contata fontes externas como TibiaData, TibiaWiki, tibiamarket.top, TibiaRoute, hunt-analyser, intibia e exevopan, que podem receber o seu IP — são os mesmos acessos que você faria ao visitar essas fontes diretamente. O seu perfil público (apelido, personagens, rankings) só aparece para outras pessoas <b>conforme as suas preferências de privacidade</b>.</p>
 
       <h3>Cookies e armazenamento</h3>
-      <p>Não usamos cookies de publicidade nem rastreadores. Os detalhes do que guardamos no seu navegador estão na nossa <a href="#" onclick="showPage('cookies');return false;">Política de Cookies</a>.</p>
+      <p>Não usamos cookies de publicidade. Usamos cookies de <b>medição</b> do Google Analytics e do Microsoft Clarity para entender como o site é usado e corrigir problemas. Os detalhes do que guardamos no seu navegador estão na nossa <a href="#" onclick="showPage('cookies');return false;">Política de Cookies</a>.</p>
 
       <h3>Por quanto tempo guardamos</h3>
       <p>Guardamos os seus dados enquanto a sua conta existir. Você pode pedir a exclusão a qualquer momento.</p>
@@ -5120,19 +5121,21 @@ PlayerName (Leader)
   <section class="page-section" id="cookies">
     <div class="legal">
       <h2 class="sec-title">Cookies &amp; Armazenamento</h2>
-      <p class="legal-updated">Última atualização: 1 de outubro de 2026</p>
+      <p class="legal-updated">Última atualização: 29 de novembro de 2026</p>
 
-      <p>Transparência total sobre o que o Tibia Panda guarda no seu navegador. Resumo: <strong>não usamos cookies de publicidade nem rastreadores de terceiros</strong> — nada de Google Analytics, pixel de rede social ou coisa do tipo.</p>
+      <p>Transparência total sobre o que o Tibia Panda guarda no seu navegador. Resumo: <strong>não usamos cookies de publicidade</strong> nem pixel de rede social. Usamos apenas cookies essenciais (login) e cookies de <strong>medição</strong> (Google Analytics e Microsoft Clarity) para entender o uso do site e melhorar as ferramentas.</p>
 
       <h3>O que usamos</h3>
       <ul>
         <li><b>Sessão de login (essencial):</b> quando você entra na sua conta, o nosso provedor de login (Supabase) guarda um <b>token de sessão</b> no seu navegador para te manter logado. Sem isso, a conta não funciona.</li>
         <li><b>Armazenamento local (preferências):</b> guardamos coisas como o <b>tema</b> (claro/escuro), o <b>mundo</b> selecionado e <b>rascunhos</b> de ferramentas. Isso fica só no seu navegador e <b>não é enviado</b> para lugar nenhum.</li>
         <li><b>Google Fonts:</b> as fontes do site são carregadas do <b>Google Fonts</b>, então o seu navegador faz uma requisição ao Google ao abrir o site.</li>
+        <li><b>Google Analytics (medição):</b> cookies como <code>_ga</code> e <code>_ga_*</code> contam visitas e páginas vistas de forma agregada (origem do acesso, aparelho, país). Não recebem o seu e-mail nem os dados da sua conta.</li>
+        <li><b>Microsoft Clarity (medição):</b> cookies como <code>_clck</code> e <code>_clsk</code> geram mapas de calor e gravações anônimas da navegação (cliques, rolagem, movimento do mouse), que usamos para achar bugs e melhorar a usabilidade.</li>
       </ul>
 
       <h3>Como controlar</h3>
-      <p>Você pode <b>limpar os dados do site</b> pelo seu navegador quando quiser — isso vai te deslogar e zerar as preferências. Fazer <b>logout</b> remove a sessão de login. Como não usamos cookies de rastreamento, não há nada a "recusar" em termos de publicidade.</p>
+      <p>Você pode <b>limpar os dados do site</b> pelo seu navegador quando quiser — isso vai te deslogar e zerar as preferências. Fazer <b>logout</b> remove a sessão de login. Para não ser medido pelo Google Analytics e pelo Microsoft Clarity, você pode bloquear cookies de terceiros no navegador ou usar um bloqueador de rastreamento — o site continua funcionando normalmente.</p>
 
       <div class="legal-contact">
         <p><b>Contato:</b> <a href="mailto:contato@tibiapanda.com.br">contato@tibiapanda.com.br</a> &nbsp;<span class="legal-pending">(canal de contato em configuração)</span></p>
@@ -8482,8 +8485,9 @@ async function loadGuild() {
 
     // Stats
     const onlineCount = allMembers.filter(m => m.status === 'online').length;
-    document.getElementById('stat-members').textContent = allMembers.length;
-    document.getElementById('stat-online').textContent = onlineCount;
+    const _gs = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };   // elementos opcionais (alguns saíram da home)
+    _gs('stat-members', el => el.textContent = allMembers.length);
+    _gs('stat-online',  el => el.textContent = onlineCount);
 
     // Renderiza tudo
     renderMembersTable('all');
@@ -8491,24 +8495,22 @@ async function loadGuild() {
     renderAboutLeaders();
     updateVocCounts();
 
-    document.getElementById('members-loading').style.display = 'none';
-    document.getElementById('member-filter-bar').style.display = 'block';
-    document.getElementById('member-thead').style.display = '';
-    document.getElementById('home-top-loading').style.display = 'none';
-    document.getElementById('voc-counts').style.display = '';
+    _gs('members-loading',   el => el.style.display = 'none');
+    _gs('member-filter-bar', el => el.style.display = 'block');
+    _gs('member-thead',      el => el.style.display = '');
+    _gs('home-top-loading',  el => el.style.display = 'none');
+    _gs('voc-counts',        el => el.style.display = '');
+    _gs('members-error',     el => el.style.display = 'none');
     applyMemberFilters();
 
   } catch(e) {
     console.error('Guild load error:', e);
-    document.getElementById('members-loading').style.display = 'none';
-    document.getElementById('home-top-loading').style.display = 'none';
-    const errEl = document.getElementById('members-error');
-    errEl.style.display = 'block';
-    document.getElementById('members-error-msg').textContent =
-      e.message + ' — verifique CONFIG.guildName e CONFIG.proxy';
-    // Mostra aviso na home também
-    document.getElementById('home-top-members').innerHTML =
-      '<p style="font-size:.82rem;color:var(--muted);font-weight:300;padding:.5rem 0">Não foi possível carregar via API. Configure o proxy CORS.</p>';
+    guildData = null;   // permite tentar de novo ao reabrir a página
+    const _ge = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+    _ge('members-loading',  el => el.style.display = 'none');
+    _ge('home-top-loading', el => el.style.display = 'none');
+    _ge('members-error',    el => el.style.display = 'block');
+    _ge('members-error-msg', el => el.textContent = 'Não foi possível carregar a guild agora (' + e.message + '). Tente de novo em instantes.');
   }
 }
 
@@ -8685,6 +8687,7 @@ function renderHomeTop() {
 
 function renderAboutLeaders() {
   const el = document.getElementById('about-leaders');
+  if (!el) return;
   const leaders = allMembers.filter(m => m.rank === 'leader');
   if (leaders.length === 0) {
     el.innerHTML = '<p style="font-size:.88rem;color:var(--muted);font-weight:300">Nenhum líder encontrado na API.</p>';
@@ -11557,7 +11560,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix43';
+window.TP_BUILD = '2026-11-29fix44';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -13329,6 +13332,10 @@ function showPage(id, btn) {
   }
   if (id === 'partyfinder') {
     loadPartyFinder();
+  }
+  if ((id === 'members' || id === 'about-guild') && !guildData && !window.__tpGuildLoading) {
+    window.__tpGuildLoading = true;
+    loadGuild().finally(() => { window.__tpGuildLoading = false; });
   }
   if (id === 'huntfinder') {
     hfPrefillFromProfile();
@@ -17602,6 +17609,19 @@ function ewEnsureTcInput() {
   const KEY = (typeof PANDA_SB_ANON!=='undefined')?PANDA_SB_ANON:'';
   let AUTH=null; try{ AUTH=JSON.parse(localStorage.getItem('tp-auth')||'null'); }catch(e){}
   window.TP_AUTH=AUTH;
+  // O perfil só era lido do banco no login → o cache local ficava velho pra sempre (ex.: main_char
+  // guardado como ID por uma versão antiga). Ao abrir o site logado, ressincroniza o perfil em segundo plano.
+  if(AUTH && AUTH.user && AUTH.user.id){
+    setTimeout(async function(){
+      try{
+        if(!window.tpAuthFetch || !AUTH || !AUTH.user) return;
+        var r=await window.tpAuthFetch(SB+'/rest/v1/profiles?select=*&id=eq.'+AUTH.user.id);
+        if(!r.ok) return;
+        var p=await r.json();
+        if(Array.isArray(p) && p[0] && AUTH){ AUTH.profile=p[0]; saveAuth(AUTH); }
+      }catch(e){}
+    }, 1500);
+  }
   const g=id=>document.getElementById(id);
 
   function saveAuth(a){ AUTH=a; window.TP_AUTH=a; if(a){ _tpReauthPrompted=false; } try{ a?localStorage.setItem('tp-auth',JSON.stringify(a)):localStorage.removeItem('tp-auth'); }catch(e){} window.__tpAdminChecked=false; if(!a){ window.TP_IS_ADMIN=false; window.TP_IS_EDITOR=false; } if(window.tpCheckBuildAdmin){ try{ tpCheckBuildAdmin(); }catch(e){} } updateUI(); }

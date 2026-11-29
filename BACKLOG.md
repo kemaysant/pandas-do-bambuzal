@@ -6,7 +6,7 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 
 ---
 
-## 🐞 Revisão geral 29/11 (build 2026-11-29fix43)
+## 🐞 Revisão geral 29/11 (builds 2026-11-29fix43 e fix44)
 **Corrigido:**
 - Imagens do TibiaWiki BR (tibiawiki.com.br) estavam todas bloqueadas por hotlink: miniaturas de NPC da Entrega, Bestiário (12 em branco), ícones de magia, arma no herói da home e itens do Bazar. Fonte primária agora é o wikia direto com hash (`itemImgUrlAlt` / `window.tpWikiImg`).
 - Imbuements: `onerror` da miniatura gerava `TypeError` (parentNode null) em loop.
@@ -14,10 +14,10 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 - Celular: chip do usuário logado estourava 94px no topo (scroll lateral em todas as páginas). Nome some abaixo de 520px.
 - Entrega: nomes "Spellweaver'S Robe" / "Spellbook Of Mind Control" exibidos corretamente.
 
-**Achado, não corrigido:**
-- [ ] Página `#members` nunca carrega: `loadGuild()` não é chamada em lugar nenhum (página também não está no menu). Decidir: religar ou remover.
-- [ ] Perfis com `main_char` em formato UUID no Supabase (dado legado): aparece o ID no lugar do nome em listas (admin, amigos, notificações). Correção = migração de dados (pedir aval).
-- [ ] Política de privacidade/cookies diz "não usamos rastreadores", mas o site carrega Google Analytics e Microsoft Clarity.
+**Corrigido em seguida (build 2026-11-29fix44):**
+- Página **Membros** religada: `loadGuild()` roda ao abrir `#members`/`#about-guild` (estava órfã e quebrava por IDs que saíram da home). Entrou no menu Comunidade › Membros da guild. Testado: 320 membros.
+- `main_char` em UUID: o banco já estava certo (1 perfil com main_char, por nome); o problema era o **perfil em cache no navegador**, que só era relido no login. Agora o perfil é ressincronizado do Supabase ao abrir o site logado. Nenhum dado do banco foi alterado.
+- Política de **Privacidade** e de **Cookies** atualizadas (29/11) mencionando Google Analytics e Microsoft Clarity como cookies de medição, e como bloquear.
 
 ## 🧭 Roadmap atual (out/2026)
 
@@ -233,7 +233,7 @@ Auditoria de 30/09: RLS ligado nas 41 tabelas, políticas da `builds` corretas (
 **Feito (out/2026):** `sitemap.xml` + `robots.txt` na raiz (home + `calculadora-dano.html`); Google Analytics (gtag.js, `G-W5SB3RZ98J`).
 
 - [ ] **Roteamento por path real** (`/huntfinder`, `/bosses`, `/bestiary`…) no lugar do `#hash`, pra cada ferramenta indexar como página própria no Google. Técnica SPA do GitHub Pages: `404.html` que redireciona + `history.pushState` + `<link rel="canonical">` por página; depois expandir o `sitemap.xml` com essas URLs. _Risco:_ mexe no roteamento que já funciona — testar bem.
-- [ ] **Política de cookies/privacidade:** atualizar `#cookies` e `#privacy` mencionando o Google Analytics (cookies de medição) e o Microsoft Clarity (gravação de sessão/mapa de calor) — hoje o texto diz "sem analytics de terceiros".
+- [x] ~~**Política de cookies/privacidade:**~~ feito 29/11 — atualizar `#cookies` e `#privacy` mencionando o Google Analytics (cookies de medição) e o Microsoft Clarity (gravação de sessão/mapa de calor) — hoje o texto diz "sem analytics de terceiros".
 - [ ] _Menor:_ `<title>`/meta description e Open Graph por página quando o path routing existir.
 
 ## 🔗 Ferramentas de referência (inspiração)
