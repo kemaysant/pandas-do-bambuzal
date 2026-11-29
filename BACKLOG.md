@@ -1,10 +1,23 @@
 # Tibia Panda — Produto · Status & Backlog
 
-_Atualizado: 2026-10-06_
+_Atualizado: 2026-11-29_
 
 Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade. Regra permanente: **dados reais, nunca inventados**. O produto cresceu além das builds: hoje tem bosses, eventos/agenda, hunt analyser, economia (Panda Coins)/store e conta social. Esta primeira parte é o **roadmap atual por área**; a parte detalhada de **Builds & Ferramentas** segue preservada mais abaixo.
 
 ---
+
+## 🐞 Revisão geral 29/11 (build 2026-11-29fix43)
+**Corrigido:**
+- Imagens do TibiaWiki BR (tibiawiki.com.br) estavam todas bloqueadas por hotlink: miniaturas de NPC da Entrega, Bestiário (12 em branco), ícones de magia, arma no herói da home e itens do Bazar. Fonte primária agora é o wikia direto com hash (`itemImgUrlAlt` / `window.tpWikiImg`).
+- Imbuements: `onerror` da miniatura gerava `TypeError` (parentNode null) em loop.
+- Hunt Finder: perfis antigos com `main_char` = UUID preenchiam o campo com o ID e davam HTTP 404. Agora resolve pro nome ou não preenche.
+- Celular: chip do usuário logado estourava 94px no topo (scroll lateral em todas as páginas). Nome some abaixo de 520px.
+- Entrega: nomes "Spellweaver'S Robe" / "Spellbook Of Mind Control" exibidos corretamente.
+
+**Achado, não corrigido:**
+- [ ] Página `#members` nunca carrega: `loadGuild()` não é chamada em lugar nenhum (página também não está no menu). Decidir: religar ou remover.
+- [ ] Perfis com `main_char` em formato UUID no Supabase (dado legado): aparece o ID no lugar do nome em listas (admin, amigos, notificações). Correção = migração de dados (pedir aval).
+- [ ] Política de privacidade/cookies diz "não usamos rastreadores", mas o site carrega Google Analytics e Microsoft Clarity.
 
 ## 🧭 Roadmap atual (out/2026)
 

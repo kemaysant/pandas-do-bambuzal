@@ -391,6 +391,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .tp-userchip{display:inline-flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border-2);border-radius:30px;padding:.26rem .26rem .26rem .75rem;cursor:pointer;transition:border-color .2s,box-shadow .2s;font-family:inherit}
 .tp-userchip:hover{border-color:var(--bamboo);box-shadow:0 4px 16px -8px rgba(139,92,246,.5)}
 .tp-userchip-name{font-size:.82rem;font-weight:600;color:var(--ink);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){.tp-userchip-name{display:none}.tp-userchip{padding:.26rem;gap:.3rem}.topbar-right{gap:.4rem}}
 .tp-userchip-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--bamboo),var(--bamboo-light));color:#fff;display:grid;place-items:center;font-size:.82rem;font-weight:700;flex-shrink:0}
 .tp-userchip-cav{color:var(--muted);font-size:.7rem;transition:transform .25s}
 .tp-userwrap.open .tp-userchip-cav{transform:rotate(180deg)}
@@ -2057,7 +2058,7 @@ async function tibiaFetch(path) {
     (function(){
       function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
       function fmt(n){ return (Math.round(n||0)).toLocaleString('pt-BR'); }
-      function wimg(name){ return 'https://www.tibiawiki.com.br/wiki/Special:FilePath/'+encodeURIComponent(name)+'.gif'; }
+      function wimg(name){ return window.tpWikiImg ? tpWikiImg(name) : ''; }
       var VOCAB={druid:{s:'Druid',e:'🌿',g:'#163a44'},sorcerer:{s:'Sorc',e:'🔥',g:'#2a2440'},knight:{s:'Knight',e:'⚔️',g:'#2e2016'},paladin:{s:'Paladin',e:'🏹',g:'#143a2a'},monk:{s:'Monk',e:'👊',g:'#33240f'}};
       function elLabel(e){ if(!e) return ''; e=String(e).toLowerCase(); var M={ice:'Ice',death:'Death',fire:'Fire',energy:'Energy',earth:'Earth',holy:'Holy',physical:'Físico'}; return M[e]||(e.charAt(0).toUpperCase()+e.slice(1)); }
       function wheelSum(wp){ if(!wp||typeof wp!=='object') return 0; var s=0; for(var k in wp){ var v=parseInt(wp[k],10); if(!isNaN(v)) s+=v; } return s; }
@@ -6966,7 +6967,7 @@ PlayerName (Leader)
     var TP_WROMAN=['—','I','II','III'];
     var TP_SPELLANIM=new Set(["Hell's Core","Berserk","Chained Penance","Death Echo","Divine Caldera","Divine Missile","Energy Wave","Eternal Winter","Fierce Berserk","Flurry of Blows","Forked Glacier","Forked Thorns","Great Death Beam","Great Fire Wave","Great Energy Beam","Greater Flurry of Blows","Groundshaker","Sweeping Takedown","Ice Burst","Ice Wave","Terra Wave"]);
     /* ícone real de magia via TibiaWiki (mesmo padrão das armas) — fallback quando não há miniatura embutida em TP_SPELLICON */
-    function _tpSpellWikiIc(name){ return 'https://www.tibiawiki.com.br/wiki/Special:FilePath/'+encodeURIComponent(String(name||'').replace(/\s*\([^)]*\)\s*$/,''))+'.gif'; }
+    function _tpSpellWikiIc(name){ var n=String(name||'').replace(/\s*\([^)]*\)\s*$/,''); return window.tpWikiImg ? tpWikiImg(n) : ''; }
     /* animações sem arquivo local em assets/spell-anim → usa o "<Nome> Preview.gif" da TibiaWiki (efeito animado) */
     var TP_SPELLANIM_URL={
       "Thousand Fist Blows":"https://www.tibiawiki.com.br/wiki/Special:FilePath/Thousand%20Fist%20Blows%20Preview.gif",
@@ -9174,7 +9175,7 @@ function renderImbuPage(filter) {
       <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
         <div style="width:56px;height:56px;border-radius:8px;background:var(--paper);border:1px solid var(--rule);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center">
         ${d.icon
-          ? `<img data-imbu-icon loading="lazy" decoding="async" src="${d.icon}" alt="${d.name}" style="width:100%;height:100%;object-fit:contain" onerror="this.src='';this.parentNode.innerHTML='<span style=font-size:1.3rem>⚗</span>'">`
+          ? `<img data-imbu-icon loading="lazy" decoding="async" src="${d.icon}" alt="${d.name}" style="width:100%;height:100%;object-fit:contain" onerror="this.onerror=null;var p=this.parentNode;if(p)p.innerHTML='<span style=font-size:1.3rem>⚗</span>'">`
           : `<span style="font-size:1.3rem">⚗</span>`
         }
       </div>
@@ -9241,10 +9242,11 @@ const _ITEM_IMG_OVERRIDE = { 'Hand': 'Hand (Brachiodemon).gif' };
 // arquivo atual SEM hash e SEM proxy. (O antigo wsrv.nl+wikia parou de funcionar e
 // deixou todas as miniaturas quebradas.) Fallback (onerror) = wikia direto com hash.
 function itemImgUrl(name) {
-  const ov = _ITEM_IMG_OVERRIDE[name];
-  return 'https://www.tibiawiki.com.br/wiki/Special:FilePath/' + encodeURIComponent(ov || _itemSlug(name));
+  // tibiawiki.com.br passou a bloquear hotlink (NotSameOrigin) → wikia direto (com hash) como fonte primária.
+  return itemImgUrlAlt(name);
 }
 // URL de fallback: wikia direto (com hash md5), sem proxy — usado no onerror.
+window.tpWikiImg = function(name){ try{ return itemImgUrlAlt(name); }catch(e){ return ''; } };
 function itemImgUrlAlt(name) {
   const slug = _itemSlug(name);
   const h = _md5(slug);
@@ -11555,7 +11557,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-10-19bazar42';
+window.TP_BUILD = '2026-11-29fix43';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -12676,8 +12678,14 @@ function hfPrefillFromProfile() {
     const nameEl = document.getElementById('hf-char-name');
     if (!nameEl || !lvlEl) return;
     if (lvlEl.value || nameEl.value) return;               // respeita input manual
-    const main = window.TP_AUTH && window.TP_AUTH.profile && window.TP_AUTH.profile.main_char;
+    let main = window.TP_AUTH && window.TP_AUTH.profile && window.TP_AUTH.profile.main_char;
     if (!main) return;                                     // sem login / sem char principal → comportamento atual
+    // perfis antigos guardaram o ID do personagem (uuid) em main_char → resolve pro nome ou desiste
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(main)) {
+      const ch = (window.__tpChars || []).filter(c => c.id === main)[0];
+      if (!ch || !ch.name) return;
+      main = ch.name;
+    }
     hfPrefilled = true;
     nameEl.value = main;
     lookupHFChar();                                        // preenche level+vocação via API e roda o finder
@@ -14212,8 +14220,8 @@ function _bossImgFallback(name){
   return ('https://wsrv.nl/?url='+encodeURIComponent('https://cdn.tibiaroute.com/monsters/'+slug+'.gif')+'&n=-1').replace(/'/g,'%27');
 }
 function _bossImgFallback2(name){
-  // 2o nivel: TibiaWiki BR (Special:FilePath, GIF animado), nome como vem da API (Title-Case)
-  return 'https://www.tibiawiki.com.br/wiki/Special:FilePath/'+encodeURIComponent((name||'').replace(/ /g,'_'))+'.gif';
+  // 2o nivel: wikia direto (tibiawiki.com.br bloqueia hotlink)
+  return window.tpWikiImg ? tpWikiImg(name||'') : '';
 }
 function _bossImgFallback3(name){
   // 3o nivel: TibiaWiki BR com conectores minusculos (o wiki e inconsistente no case: uns "X of Y", outros "X Of Y")
@@ -15127,7 +15135,8 @@ const DT_NPC_IMG = {
   'Rashid': 'Rashid', 'Yasir': 'Yasir', 'Djinns': 'Alesar', 'Telas': 'Telas',
   'Gladys': 'Gladys', 'Esrik / Pompan': 'Esrik', 'Flint': 'Flint'
 };
-function dtNpcImg(npc){ const f = DT_NPC_IMG[npc]; return f ? ('https://www.tibiawiki.com.br/wiki/Special:FilePath/'+encodeURIComponent(f+'.gif')) : ''; }
+function tpNiceItemName(n){ return String(n||'').replace(/'S\b/g,"'s").replace(/ (Of|The|And|In|With|From) /g,function(m){return m.toLowerCase();}); }
+function dtNpcImg(npc){ const f = DT_NPC_IMG[npc]; return f ? itemImgUrlAlt(f) : ''; }
 
 // Motor "vende no Market ou pro NPC": com preço ao vivo carregado, compara a
 // maior oferta de compra do market (c.sell = por quanto você vende) com o preço
@@ -15260,7 +15269,7 @@ function renderDeliveryCards() {
       return `<div class="dt-item" onclick="lookupDeliveryPrice('${it.n.replace(/'/g,"\\'")}', this)" title="Clique pra atualizar o preço ao vivo">
         <img class="dt-item-ic" loading="lazy" decoding="async" data-lazy-item="${esc(it.n)}" referrerpolicy="no-referrer" alt="" onload="this.style.opacity='1'" onerror="tpItemImgErr(this)">
         <div class="dt-item-main">
-          <div class="dt-item-name">${esc(it.n)}</div>
+          <div class="dt-item-name">${esc(tpNiceItemName(it.n))}</div>
           <div class="dt-item-meta"><span id="dt-price-${i}">${dtCellHtml(it)}</span>${qty?` · <span style="color:var(--muted)">${qty}</span>`:''}</div>
         </div>
         <span class="dt-item-adv" title="${esc(a.advice)}" style="color:${a.color};background:${a.color}1e;border-color:${a.color}55">${esc(a.label)}</span>
@@ -20291,7 +20300,7 @@ window.tpLoadJornada=async function(){
       var c=CS[key]; if(!c||!c.c||!c.d) return;
       var target=KILLS[c.d]; if(!target) return;
       BEST.push({ name:c.n, cls:c.c, diff:c.d, target:target, charm:(c.m!=null?c.m:CHARM[c.d]||0),
-        icon:'https://www.tibiawiki.com.br/wiki/Special:FilePath/'+encodeURIComponent(String(c.n).replace(/ /g,'_'))+'.gif', loot:c.l||[] });
+        icon:(window.tpWikiImg?tpWikiImg(String(c.n)):''), loot:c.l||[] });
     });
     BEST.sort(function(a,b){ return a.cls.localeCompare(b.cls)||a.name.localeCompare(b.name); });
     return BEST;
@@ -23378,7 +23387,7 @@ window.tpLoadJornada=async function(){
   var BZ=window.__BZ=window.__BZ||{view:'feed',f:{intent:'all',kind:'all',world:'all',currency:'all',q:'',sort:'recent'},ads:[],mine:[],filters:[],detail:null,draft:null,worlds:[]};
 
   function host(){ return document.getElementById('bz-root'); }
-  function itemImg(name){ return 'https://www.tibiawiki.com.br/wiki/Special:FilePath/'+encodeURIComponent((name||'').replace(/ /g,'_'))+'.gif'; }
+  function itemImg(name){ return window.tpWikiImg ? tpWikiImg(name||'') : ''; }
   window.tpBzImgErr=function(img){ var e=img.getAttribute('data-emo')||'📦'; var sp=document.createElement('span'); sp.className='bz-emo'; sp.textContent=e; if(img.parentNode){ img.parentNode.replaceChild(sp,img); } };
   function fmtPrice(a){ if(a.currency==='combinar'||a.price==null) return '<span class="bz-combi">A combinar</span>'; var u=(a.currency==='tc')?' TC':' gp'; return '<b>'+num(a.price)+'</b>'+u; }
   function karmaChip(k){ if(k==null) return ''; var col=k>=7?'#5fbf6a':(k>=4?'#e0c060':'#e87070'); return '<span class="bz-karma" title="Karma na comunidade" style="color:'+col+';border-color:'+col+'55;background:'+col+'1a">⚖️ '+k+'</span>'; }
