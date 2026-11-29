@@ -1622,6 +1622,15 @@ async function tibiaFetch(path) {
       </button><button class="nav-btn" onclick="showPage('exercisecalc',this)">
         <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/></svg>
         <span class="nav-label">Exercise Weapons</span>
+      </button><button class="nav-btn" onclick="showPage('staminacalc',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+        <span class="nav-label">Stamina</span>
+      </button><button class="nav-btn" onclick="showPage('expcalc',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span class="nav-label">Level e exp</span>
+      </button><button class="nav-btn" onclick="showPage('expsharecalc',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 5"/></svg>
+        <span class="nav-label">Exp share</span>
       </button><button class="nav-btn" onclick="showPage('character',this)">
         <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
         <span class="nav-label">Personagem</span>
@@ -1764,6 +1773,9 @@ async function tibiaFetch(path) {
               <a class="tp-lnk" data-page="markettracker">Market Tracker</a>
               <a class="tp-lnk" data-page="servertransfer">Transferência</a>
               <a class="tp-lnk" data-page="exercisecalc">Exercise Weapons</a>
+              <a class="tp-lnk" data-page="staminacalc">Stamina</a>
+              <a class="tp-lnk" data-page="expcalc">Level e exp</a>
+              <a class="tp-lnk" data-page="expsharecalc">Exp share</a>
               <a class="tp-lnk" data-page="character">Personagem</a>
             </div>
             <div class="tp-mega-col"><h5>Progresso &amp; Guias</h5>
@@ -6376,7 +6388,7 @@ PlayerName (Leader)
         <span id="ew-pct-display" hidden>59,8</span>
         <div class="ew2-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
 
-        <div class="ew2-lab"><label for="ew-loyalty-range">Loyalty</label><b id="ew-loyalty-label">360 Pontos</b></div>
+        <div class="ew2-lab"><label for="ew-loyalty-range">Loyalty</label><b id="ew-loyalty-label">5% · 360 pontos</b></div>
         <input type="range" class="ew2-range" id="ew-loyalty-range" min="0" max="10" step="1" value="1" oninput="ewSyncLoyalty(this.value)">
         <div class="ew2-ticks ew-loyalty-ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45</span><span>50</span></div>
 
@@ -6420,6 +6432,69 @@ PlayerName (Leader)
       </div>
     </div>
   </section>
+  <!-- ─── CALCULADORAS RÁPIDAS (fix50) ─── -->
+  <section class="page-section" id="staminacalc">
+    <h2 class="sec-title">Stamina</h2>
+    <p class="sec-sub">Quanto tempo deslogado você precisa para recuperar a stamina.</p>
+    <div class="ew2-grid">
+      <div class="ew2-box">
+        <div class="ew2-row">
+          <label><span class="ew2-lab">Stamina atual</span><input class="ew2-num" id="st-cur" value="38:00" inputmode="numeric" placeholder="hh:mm" oninput="tpStaminaCalc()"></label>
+          <span class="ew2-arrow" aria-hidden="true">→</span>
+          <label><span class="ew2-lab">Quero chegar em</span><input class="ew2-num" id="st-tgt" value="42:00" inputmode="numeric" placeholder="hh:mm" oninput="tpStaminaCalc()"></label>
+        </div>
+        <div class="tpc-chips"><button type="button" class="ew2-btn" onclick="tpStaminaSet('42:00')">Até cheia (42:00)</button><button type="button" class="ew2-btn" onclick="tpStaminaSet('39:00')">Até o verde (39:00)</button></div>
+        <p class="ew2-note">A regeneração começa 10 minutos depois de deslogar. Abaixo de 39:00 volta 1 minuto a cada 3 minutos offline; no verde (39:00 a 42:00), 1 minuto a cada 6. Fonte: TibiaWiki.</p>
+      </div>
+      <div class="ew2-box ew2-res">
+        <div class="ew2-k">Tempo offline necessário</div>
+        <div class="ew2-time" id="st-out">—</div>
+        <div class="tpc-bar" id="st-bar"><i class="o"></i><i class="g"></i></div>
+        <div class="tpc-lines" id="st-lines"></div>
+        <div class="ew2-err" id="st-err" style="display:none"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" id="expcalc">
+    <h2 class="sec-title">Level e exp</h2>
+    <p class="sec-sub">Quanta experiência falta para o level que você quer, e quantas horas de hunt isso dá.</p>
+    <div class="ew2-grid">
+      <div class="ew2-box">
+        <div class="ew2-row">
+          <label><span class="ew2-lab">Level atual</span><input type="number" class="ew2-num" id="xp-cur" min="1" max="5000" value="400" oninput="tpExpCalc()"></label>
+          <span class="ew2-arrow" aria-hidden="true">→</span>
+          <label><span class="ew2-lab">Level alvo</span><input type="number" class="ew2-num" id="xp-tgt" min="2" max="5000" value="500" oninput="tpExpCalc()"></label>
+        </div>
+        <label><span class="ew2-lab">% que falta para o próximo level</span><input type="number" class="ew2-num" id="xp-pct" min="0" max="100" step="0.1" value="100" oninput="tpExpCalc()"></label>
+        <label style="display:block;margin-top:1.1rem"><span class="ew2-lab">Exp por hora na sua hunt (opcional)</span><input type="text" class="ew2-num" id="xp-h" inputmode="numeric" placeholder="ex.: 5000000 ou 5kk" oninput="tpExpCalc()"></label>
+        <p class="ew2-note">Fórmula oficial de exp total por level: 50/3 × (L³ − 6L² + 17L − 12).</p>
+      </div>
+      <div class="ew2-box ew2-res">
+        <div class="ew2-k">Exp que falta</div>
+        <div class="ew2-time" id="xp-out">—</div>
+        <div class="tpc-lines" id="xp-lines"></div>
+        <div class="ew2-err" id="xp-err" style="display:none"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" id="expsharecalc">
+    <h2 class="sec-title">Exp share</h2>
+    <p class="sec-sub">Com quais levels você pode dividir experiência numa party.</p>
+    <div class="ew2-grid">
+      <div class="ew2-box">
+        <label><span class="ew2-lab">Seu level</span><input type="number" class="ew2-num" id="es-lvl" min="1" max="5000" value="400" oninput="tpShareCalc()"></label>
+        <p class="ew2-note">A party divide exp quando o maior level do grupo é no máximo 50% maior que o menor (o menor precisa ter pelo menos 2/3 do maior).</p>
+      </div>
+      <div class="ew2-box ew2-res">
+        <div class="ew2-k">Pode dividir exp com</div>
+        <div class="tpc-range"><b id="es-min">—</b><span></span><b id="es-max">—</b></div>
+        <div class="tpc-lines"><div>Level mínimo<b id="es-min2">—</b></div><div>Level máximo<b id="es-max2">—</b></div></div>
+      </div>
+    </div>
+  </section>
+
 
   <!-- ─── CALCULADORA DE DANO ─── -->
   <section class="page-section" id="dmgcalc">
@@ -8272,7 +8347,7 @@ PlayerName (Leader)
     function _tok(){ var A=window.TP_AUTH; return (A&&A.access_token)||_key(); }
     function g(id){ return document.getElementById(id); }
     var AREAS=['Home','Bazar','Builds','Rankings','Perfil','Jornada','Guia de Quests','Ferramentas','Loja','Eventos','Outro'];
-    function curArea(){ try{ var sec=document.querySelector('.page-section.active'); var id=sec&&sec.id; var map={bazar:'Bazar',builds:'Builds',rankings:'Rankings',profile:'Perfil',userprofile:'Perfil',quests:'Guia de Quests',store:'Loja',events:'Eventos',dashboard:'Home',huntfinder:'Ferramentas',markettracker:'Ferramentas',delivery:'Ferramentas',lootsplit:'Ferramentas',dmgcalc:'Ferramentas',exercisecalc:'Ferramentas',imbuements:'Ferramentas',bosses:'Ferramentas',houses:'Ferramentas'}; return map[id]||'Outro'; }catch(e){ return 'Outro'; } }
+    function curArea(){ try{ var sec=document.querySelector('.page-section.active'); var id=sec&&sec.id; var map={bazar:'Bazar',builds:'Builds',rankings:'Rankings',profile:'Perfil',userprofile:'Perfil',quests:'Guia de Quests',store:'Loja',events:'Eventos',dashboard:'Home',huntfinder:'Ferramentas',markettracker:'Ferramentas',delivery:'Ferramentas',lootsplit:'Ferramentas',dmgcalc:'Ferramentas',exercisecalc:'Ferramentas',staminacalc:'Ferramentas',expcalc:'Ferramentas',expsharecalc:'Ferramentas',imbuements:'Ferramentas',bosses:'Ferramentas',houses:'Ferramentas'}; return map[id]||'Outro'; }catch(e){ return 'Outro'; } }
     window.tpBugOpen=function(){
       if(!window.TP_AUTH||!window.TP_AUTH.user){ if(window.tpToast)tpToast('Entre na sua conta pra reportar um bug 🐼','info'); if(window.tpOpenAuth)tpOpenAuth('login'); return; }
       var sel=g('bug-area'); if(sel){ if(!sel.options.length) sel.innerHTML=AREAS.map(function(a){return '<option>'+a+'</option>';}).join(''); var ca=curArea(); for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===ca){ sel.selectedIndex=i; break; } } }
@@ -16395,10 +16470,10 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .ew2-lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:var(--ink-3);margin:0 0 .5rem}
 .ew2-lab b{color:var(--ink)}
 .ew2-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--bg-2);border:1px solid var(--border);border-radius:11px;padding:4px;margin-bottom:1.1rem}
-.ew2-seg button{min-height:36px;border:0;border-radius:8px;background:none;color:var(--ink-2);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:4px 6px;line-height:1.15}
-.ew2-seg button:hover:not([disabled]){color:var(--ink);background:var(--bg-3)}
-.ew2-seg button.ew-voc-active,.ew2-seg button.ew-chip-active{background:var(--bamboo-dim);color:#fff;box-shadow:inset 0 0 0 1px var(--bamboo)}
-.ew2-seg button[disabled]{opacity:.32;cursor:not-allowed}
+#exercisecalc .ew2-seg button{min-height:36px;margin:0;border:0;border-radius:8px;background:none;color:var(--ink-2);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;padding:4px 4px;line-height:1.15;text-align:center;justify-content:center;box-shadow:none;width:auto}
+#exercisecalc .ew2-seg button:hover:not([disabled]){color:var(--ink);background:var(--bg-3)}
+#exercisecalc .ew2-seg button.ew-voc-active,#exercisecalc .ew2-seg button.ew-chip-active{background:var(--bamboo-dim) !important;color:#fff !important;border-color:transparent !important;box-shadow:inset 0 0 0 1px var(--bamboo)}
+#exercisecalc .ew2-seg button[disabled]{opacity:.32;cursor:not-allowed;background:none}
 @media (max-width:560px){.ew2-seg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ew2-row{display:grid;grid-template-columns:1fr 24px 1fr;gap:10px;align-items:end;margin-bottom:1.1rem}
 .ew2-row label{display:block}
@@ -16421,7 +16496,8 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .ew2-tg input:checked~.ew2-sw{background:var(--bamboo)}
 .ew2-tg input:checked~.ew2-sw::after{left:19px;background:#fff}
 .ew2-tg input:focus-visible~.ew2-sw{outline:2px solid var(--bamboo-light);outline-offset:2px}
-.ew2-tgsel select{background:var(--bg-3);border:1px solid var(--border-2);border-radius:7px;color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;padding:4px 6px}
+.ew2-tg.ew2-tgsel{flex-direction:column;align-items:stretch;gap:6px;cursor:default}
+.ew2-tgsel select{width:100%;background:var(--bg-3);border:1px solid var(--border-2);border-radius:7px;color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;padding:4px 6px}
 .ew2-res{background:linear-gradient(180deg,#1d1830,var(--bg-1,#14131c) 55%);border-color:var(--border-2)}
 .ew2-k{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3)}
 .ew2-time{display:flex;align-items:baseline;gap:10px;margin:.3rem 0 1rem}
@@ -16450,6 +16526,16 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .ew2-det summary{cursor:pointer;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);font-weight:600}
 .ew2-err{background:var(--red-pale);border:1px solid rgba(232,112,112,.2);border-radius:10px;padding:.8rem 1rem;font-size:.85rem;color:var(--red);margin-bottom:.75rem}
 .ew2-note{font-size:.7rem;color:var(--muted);line-height:1.6;margin-top:.6rem}
+.tpc-chips{display:flex;gap:8px;flex-wrap:wrap}
+.tpc-bar{display:flex;height:10px;border-radius:99px;background:var(--bg-3);overflow:hidden;margin:.2rem 0 .8rem}
+.tpc-bar i{display:block;height:100%}.tpc-bar .o{background:#e0a040}.tpc-bar .g{background:#5fc98a}
+.tpc-lines{border-top:1px solid var(--border)}
+.tpc-lines>div{display:flex;justify-content:space-between;gap:10px;padding:.6rem 0;border-bottom:1px solid var(--border);color:var(--ink-2);font-size:.85rem}
+.tpc-lines b{color:var(--ink);text-align:right}
+.tpc-range{display:flex;align-items:center;gap:12px;margin:.4rem 0 1rem}
+.tpc-range b{font-family:'Space Grotesk',Inter,sans-serif;font-size:2.2rem;font-weight:700;color:var(--ink)}
+.tpc-range span{flex:1;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--bamboo),var(--gold))}
+#staminacalc,#expcalc,#expsharecalc{font-variant-numeric:tabular-nums}
 /* ══ Exercise Weapons Layout ══ */
 .ew-layout {
   display: grid;
@@ -22844,7 +22930,7 @@ window.tpLoadJornada=async function(){
       var TOOLS=[
         {l:'Início',p:'home'},{l:'Builds',p:'builds',i:'tpBuildsInit'},{l:'Calculadora de Dano',p:'dmgcalc',i:'tpDmgInit'},
         {l:'Hunt Finder',p:'huntfinder'},{l:'Party Finder',p:'partyfinder'},{l:'Loot Split',p:'lootsplit'},{l:'Bosses',p:'bosses'},
-        {l:'Imbuements',p:'imbuements'},{l:'Exercise Weapons',p:'exercisecalc'},{l:'Personagem',p:'character'},
+        {l:'Imbuements',p:'imbuements'},{l:'Exercise Weapons',p:'exercisecalc'},{l:'Stamina',p:'staminacalc'},{l:'Level e exp',p:'expcalc'},{l:'Exp share',p:'expsharecalc'},{l:'Personagem',p:'character'},
         {l:'Guia de Quests',p:'quests'},{l:'Task Delivery',p:'delivery'},{l:'Houses',p:'houses',i:'tpHousesInit'},
         {l:'Rankings',p:'rankings'},{l:'Eventos',p:'events'},{l:'Agenda',p:'agenda',i:'tpAgendaLoad'},{l:'Criadores',p:'creators',i:'tpCreatorsLoad'},
         {l:'Bestiary',p:'bestiary',i:'tpBestiaryLoad'},{l:'Store',p:'store',i:'tpStoreLoad'},
@@ -23849,6 +23935,57 @@ window.tpLoadJornada=async function(){
   window.tpBazarOnAuth=function(){ _bzCharsFetched=false; ensureChars(); var s=document.getElementById('bazar'); if(s&&s.classList.contains('active')){ BZ.view='feed'; render(); loadFeed(); } };
 })();
 
+</script>
+<script>
+/* Calculadoras rápidas (fix50): stamina, level/exp, exp share */
+(function(){
+  function g(id){ return document.getElementById(id); }
+  function nf(n){ return Math.round(n).toLocaleString('pt-BR'); }
+  function hm(min){ min=Math.max(0,Math.round(min)); var h=Math.floor(min/60), m=min%60; return (h? h+'h ':'')+(m||!h? m+'min':'').trim(); }
+  function parseHM(v){ var m=String(v||'').trim().match(/^(\d{1,2})(?::(\d{1,2}))?$/); if(!m) return null; var h=+m[1], mi=+(m[2]||0); if(mi>59) return null; var t=h*60+mi; return t<=42*60? t : null; }
+  var GREEN=39*60, FULL=42*60;
+  window.tpStaminaSet=function(v){ g('st-tgt').value=v; tpStaminaCalc(); };
+  window.tpStaminaCalc=function(){
+    var a=parseHM(g('st-cur').value), b=parseHM(g('st-tgt').value), err=g('st-err');
+    if(a==null||b==null){ err.textContent='Use o formato hh:mm, de 00:00 a 42:00.'; err.style.display='block'; return; }
+    err.style.display='none';
+    if(b<=a){ g('st-out').innerHTML='<span><b>0</b><i>min</i></span>'; g('st-lines').innerHTML='<div>Você já tem essa stamina<b>—</b></div>'; g('st-bar').children[0].style.width='0'; g('st-bar').children[1].style.width='0'; return; }
+    var orange=Math.max(0,Math.min(b,GREEN)-a)*3, green=Math.max(0,b-Math.max(a,GREEN))*6, total=orange+green+10;
+    var h=Math.floor(total/60), m=Math.round(total%60);
+    g('st-out').innerHTML=(h?'<span><b>'+h+'</b><i>h</i></span>':'')+'<span><b>'+m+'</b><i>min</i></span>';
+    var t=new Date(Date.now()+total*60000), today=new Date(), tm=new Date(); tm.setDate(today.getDate()+1);
+    var day=t.toDateString()===today.toDateString()?'hoje':t.toDateString()===tm.toDateString()?'amanhã':t.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
+    var hhmm=t.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    var L='';
+    if(orange) L+='<div>Até 39:00 (1 min a cada 3)<b>'+hm(orange)+'</b></div>';
+    if(green) L+='<div>39:00 até '+g('st-tgt').value+' (1 min a cada 6)<b>'+hm(green)+'</b></div>';
+    L+='<div>Espera depois de deslogar<b>10min</b></div><div>Deslogando agora, pode voltar<b>'+day+' às '+hhmm+'</b></div>';
+    g('st-lines').innerHTML=L;
+    g('st-bar').children[0].style.width=(orange/(orange+green)*100)+'%'; g('st-bar').children[1].style.width=(green/(orange+green)*100)+'%';
+  };
+  function expAt(L){ return 50*(L*L*L-6*L*L+17*L-12)/3; }
+  function parseExp(v){ var s=String(v||'').toLowerCase().replace(/\s/g,'').replace(',','.'); if(!s) return 0; var m=s.match(/^([\d.]+)(kk|k)?$/); if(!m) return NaN; var n=m[2]?parseFloat(m[1]):parseFloat(m[1].replace(/\./g,'')); return m[2]==='kk'?n*1e6:m[2]==='k'?n*1e3:n; }
+  window.tpExpCalc=function(){
+    var a=parseInt(g('xp-cur').value)||0, b=parseInt(g('xp-tgt').value)||0, pct=parseFloat(g('xp-pct').value), err=g('xp-err');
+    if(isNaN(pct)) pct=100; pct=Math.max(0,Math.min(100,pct));
+    if(a<1||b<=a||b>5000){ err.textContent='O level alvo precisa ser maior que o atual.'; err.style.display='block'; g('xp-out').textContent='—'; g('xp-lines').innerHTML=''; return; }
+    err.style.display='none';
+    var next=expAt(a+1)-expAt(a), need=next*pct/100+(expAt(b)-expAt(a+1));
+    g('xp-out').innerHTML='<span><b>'+nf(need)+'</b></span>';
+    var L='<div>Do '+a+' para o '+(a+1)+'<b>'+nf(next)+'</b></div><div>Exp total no level '+b+'<b>'+nf(expAt(b))+'</b></div>';
+    var ph=parseExp(g('xp-h').value);
+    if(ph>0) L+='<div>Horas de hunt nesse ritmo<b>~'+nf(need/ph)+'h</b></div>';
+    else if(isNaN(ph)) L+='<div>Exp por hora<b>use números, k ou kk</b></div>';
+    g('xp-lines').innerHTML=L;
+  };
+  window.tpShareCalc=function(){
+    var l=parseInt(g('es-lvl').value)||0; if(l<1){ ['es-min','es-max','es-min2','es-max2'].forEach(function(i){ g(i).textContent='—'; }); return; }
+    var mn=Math.ceil(l*2/3), mx=Math.floor(l*3/2);
+    g('es-min').textContent=g('es-min2').textContent=nf(mn); g('es-max').textContent=g('es-max2').textContent=nf(mx);
+  };
+  function init(){ try{ tpStaminaCalc(); tpExpCalc(); tpShareCalc(); }catch(e){} }
+  if(document.readyState!=='loading') init(); else document.addEventListener('DOMContentLoaded', init);
+})();
 </script>
 <script>
 /* Ctrl+K: paleta de busca rápida (ferramentas + personagem) */

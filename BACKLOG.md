@@ -7,6 +7,9 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 ---
 
 ## 🐞 Revisão geral 29/11 (builds 2026-11-29fix43 e fix44)
+- [x] fix50: Exercise Weapons redesenhada (mockup tela 5), link compartilhável #ew=..., custo por arma; páginas novas Stamina, Level e exp, Exp share.
+- [ ] Bless e Treino offline: faltam fórmulas atuais confiáveis (TibiaQA é de 2019-2022). Conferir no jogo/TibiaWiki antes de fazer.
+- [ ] Calendário de eventos oficiais: aguarda ok do mockup.
 - [x] fix49: Ctrl+K abre paleta de busca (ferramentas + personagem); spinners viraram o dado em pixel art; Personagem ganhou resumo de mortes (30 dias, PvP, quem mais matou, motivo em PT) e aba Nomes anteriores.
 - [x] fix48: Exercise Weapons mostrava 0 gp/0 TC (custo só contava Lasting) e o seletor Cargas não mudava a quantidade.
 - [ ] Exercise Weapons: link compartilhável, preço em R$/TC por mundo, todas as skills por vocação, polir visual (fonte mono, slider laranja, % duplicado). Comparado com Intibia.
