@@ -1972,54 +1972,11 @@ async function tibiaFetch(path) {
 
     <!-- Últimas notícias do Tibia (fix53: subiu para o topo, abaixo dos eventos) -->
     <div class="tpnw reveal">
-      <div class="tpev-hd"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg>Últimas notícias do Tibia</h3><div class="tpnw-src" role="tablist"><button type="button" data-src="br" onclick="tpNewsSrc('br')">TibiaBR</button><button type="button" data-src="of" onclick="tpNewsSrc('of')">Tibia.com (traduzido)</button></div></div>
-      <div class="tpnw-pane" data-pane="br">
-        <div class="api-loading" id="home-newsbr-loading"><div class="spinner"></div> Carregando notícias...</div>
-        <div id="home-newsbr-container" class="tpnw-grid"></div>
-        <a class="tpnw-all" href="https://www.tibiabr.com/" target="_blank" rel="noopener">Mais no TibiaBR →</a>
-      </div>
-      <div class="tpnw-pane" data-pane="of" style="display:none">
+      <div class="tpev-hd"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg>Últimas notícias do Tibia</h3><a class="tpnw-all" href="#noticias">Ver todas as notícias →</a></div>
+      <div class="tpnw-pane" data-pane="of">
         <div class="api-loading" id="home-news-loading"><div class="spinner"></div> Carregando notícias...</div>
         <div id="home-news-container" class="tpnw-grid"></div>
-        <a class="tpnw-all" href="#noticias">Ver todas as notícias →</a>
       </div>
-      <script>
-      (function(){
-        window.tpNewsSrc = function(src){
-          document.querySelectorAll('.tpnw-src button').forEach(function(b){ b.classList.toggle('on', b.dataset.src===src); });
-          document.querySelectorAll('.tpnw-pane').forEach(function(p){ p.style.display = p.dataset.pane===src ? '' : 'none'; });
-          try{ localStorage.setItem('tpNewsSrc', src); }catch(e){}
-        };
-        var esc=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
-        var txt=function(h){var d=document.createElement('div');d.innerHTML=String(h||'');return (d.textContent||'').replace(/\s+/g,' ').trim();};
-        var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-        var fmt=function(d){var x=new Date(d);return isNaN(x)?'':x.getDate()+' '+meses[x.getMonth()]+' '+x.getFullYear();};
-        async function loadBr(){
-          var box=document.getElementById('home-newsbr-container'), ld=document.getElementById('home-newsbr-loading');
-          try{
-            var r=await fetch('https://www.tibiabr.com/wp-json/wp/v2/posts?per_page=3&_fields=date,link,title,excerpt,jetpack_featured_media_url');
-            if(!r.ok) throw new Error('HTTP '+r.status);
-            var posts=await r.json();
-            if(ld) ld.style.display='none';
-            box.innerHTML=posts.map(function(p){
-              var ex=txt(p.excerpt&&p.excerpt.rendered); if(ex.length>170) ex=ex.slice(0,170).replace(/\s+\S*$/,'')+'…';
-              var img=p.jetpack_featured_media_url;
-              return '<a class="tpnw-it" href="'+esc(p.link)+'" target="_blank" rel="noopener">'
-                +(img?'<img class="tpnw-img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'')
-                +'<div class="tpnw-meta"><span class="news-tag">TibiaBR</span><span>'+fmt(p.date)+'</span></div>'
-                +'<h4>'+esc(txt(p.title&&p.title.rendered))+'</h4>'+(ex?'<p>'+esc(ex)+'</p>':'')
-                +'<span class="tpnw-go">Ler no TibiaBR →</span></a>';
-            }).join('');
-          }catch(e){
-            if(ld) ld.style.display='none';
-            box.innerHTML='<p style="font-size:.85rem;color:var(--muted)">Não foi possível carregar as notícias do TibiaBR agora.</p>';
-          }
-        }
-        var pref='br'; try{ pref=localStorage.getItem('tpNewsSrc')||'br'; }catch(e){}
-        tpNewsSrc(pref==='of'?'of':'br');
-        loadBr();
-      })();
-      </script>
     </div>
 
     <style>
@@ -6463,10 +6420,6 @@ PlayerName (Leader)
       </div>
       <div class="api-loading" id="nwp-loading"><div class="spinner"></div> Carregando notícias...</div>
       <div id="nwp-list" class="nwp-list"></div>
-      <div class="nwp-br">
-        <div class="tpev-hd"><h3>Também no TibiaBR</h3><a class="tpnw-all" href="https://www.tibiabr.com/" target="_blank" rel="noopener">Abrir o TibiaBR →</a></div>
-        <div id="nwp-br-list" class="tpnw-grid"></div>
-      </div>
     </div>
     <div id="nw-article-view" style="display:none">
       <button type="button" class="nwp-back" onclick="tpNwBack()">← Todas as notícias</button>
@@ -11584,7 +11537,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix57';
+window.TP_BUILD = '2026-11-29fix58';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -16666,7 +16619,6 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .tpnw-thumb{margin:-14px -16px 4px;height:130px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a2440,#15131d);border-radius:14px 14px 0 0}
 .tpnw-thumb img{max-height:110px;max-width:85%;object-fit:contain;image-rendering:auto}
 .tpnw-img{width:calc(100% + 32px);margin:-14px -16px 4px;height:130px;object-fit:cover;border-radius:14px 14px 0 0;background:var(--bg-3,#23212f)}
-.tpnw-pane>.tpnw-all{display:inline-block;margin-top:10px}
 .tpnw-it{overflow:hidden}
 
 .tpnw-all{font-size:.78rem;color:var(--bamboo-light,var(--bamboo));font-weight:500;text-decoration:none}
@@ -24376,7 +24328,6 @@ window.TP_OFFICIAL_EVENTS=[
       box.innerHTML='<p class="nwp-err">'+esc(e&&e.message||'Não foi possível carregar as notícias.')+'</p>';
       NW.items=null;
     } finally { NW.loading=false; }
-    loadBr();
   };
   var renderT=null;
   function render(){ clearTimeout(renderT); renderT=setTimeout(doRender,60); }
@@ -24394,22 +24345,6 @@ window.TP_OFFICIAL_EVENTS=[
     }).join('');
   }
   window.tpNwFilter=function(f){ NW.filter=f; document.querySelectorAll('#nw-list-view .nwp-bar button').forEach(function(b){ b.classList.toggle('on', b.dataset.f===f); }); doRender(); };
-
-  var brDone=false;
-  async function loadBr(){
-    if(brDone) return; brDone=true;
-    var box=document.getElementById('nwp-br-list'); if(!box) return;
-    try{
-      var r=await fetch('https://www.tibiabr.com/wp-json/wp/v2/posts?per_page=6&_fields=date,link,title,excerpt,jetpack_featured_media_url');
-      if(!r.ok) throw 0; var posts=await r.json();
-      box.innerHTML=posts.map(function(p){
-        var ex=txt(p.excerpt&&p.excerpt.rendered); if(ex.length>160) ex=ex.slice(0,160).replace(/\s+\S*$/,'')+'…';
-        var img=p.jetpack_featured_media_url;
-        return '<a class="tpnw-it" href="'+esc(p.link)+'" target="_blank" rel="noopener">'+(img?'<img class="tpnw-img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'')
-          +'<div class="tpnw-meta"><span class="news-tag">TibiaBR</span><span>'+fmt(p.date)+'</span></div><h4>'+esc(txt(p.title&&p.title.rendered))+'</h4>'+(ex?'<p>'+esc(ex)+'</p>':'')+'<span class="tpnw-go">Ler no TibiaBR →</span></a>';
-      }).join('');
-    }catch(e){ box.innerHTML='<p class="nwp-err">Não foi possível carregar o TibiaBR agora.</p>'; }
-  }
 
   // ── leitor ──
   function sanitize(html){
