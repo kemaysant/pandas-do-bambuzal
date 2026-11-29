@@ -1981,7 +1981,7 @@ async function tibiaFetch(path) {
       <div class="tpnw-pane" data-pane="of" style="display:none">
         <div class="api-loading" id="home-news-loading"><div class="spinner"></div> Carregando notícias...</div>
         <div id="home-news-container" class="tpnw-grid"></div>
-        <a class="tpnw-all" href="https://www.tibia.com/news/?subtopic=latestnews" target="_blank" rel="noopener">Ver todas no Tibia.com →</a>
+        <a class="tpnw-all" href="#noticias">Ver todas as notícias →</a>
       </div>
       <script>
       (function(){
@@ -11584,7 +11584,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix56';
+window.TP_BUILD = '2026-11-29fix57';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -15584,12 +15584,12 @@ async function loadHomeNews() {
         const raw = (n.content || n.news || '').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
         const preview = raw.length > 170 ? raw.slice(0,170).replace(/\s+\S*$/,'') + '…' : raw;
         const title = n.title || '';
-        return `<a class="tpnw-it" href="${esc(n.url||'https://www.tibia.com/news/?subtopic=latestnews')}" target="_blank" rel="noopener">
+        return `<a class="tpnw-it" href="${n.id ? '#noticia='+n.id : esc(n.url||'https://www.tibia.com/news/?subtopic=latestnews')}">
           ${n.img ? `<div class="tpnw-thumb"><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : ''}
           <div class="tpnw-meta"><span class="news-tag">${catIcon[n.category]||''} ${typeLabel[n.type]||'Notícia'}</span><span>${fmtDate(n.date)}</span></div>
           ${title ? `<h4>${esc(title)}</h4>` : ''}
           ${preview ? `<p>${esc(preview)}</p>` : ''}
-          <span class="tpnw-go">${n.ptAuto ? '<span class="tpnw-auto">Tradução automática · </span>' : ''}Ler original no Tibia.com →</span>
+          <span class="tpnw-go">${n.ptAuto ? '<span class="tpnw-auto">Tradução automática · </span>' : ''}Ler notícia completa →</span>
         </a>`;
       }).join('');
     };
@@ -16630,6 +16630,35 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .gs-count{font-size:.78rem;color:var(--muted);margin-left:auto}
 .gs-mlink{color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer}
 .gs-mlink:hover{color:var(--bamboo-light)}
+.nwp-bar{display:flex;justify-content:flex-start;margin:0 0 14px}
+.nwp-list{display:flex;flex-direction:column;gap:10px}
+.nwp-it{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;background:var(--bg-2);border:1px solid var(--border);border-radius:14px;padding:12px;text-decoration:none;color:inherit;transition:border-color .15s}
+.nwp-it:hover{border-color:var(--bamboo)}
+.nwp-it:not(:has(.nwp-th)){grid-template-columns:minmax(0,1fr)}
+.nwp-th{height:96px;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a2440,#15131d)}
+.nwp-th img{max-height:84px;max-width:90%;object-fit:contain}
+.nwp-bd h4{margin:.3rem 0 .2rem;font-size:1rem;color:var(--ink);line-height:1.3}
+.nwp-bd p{margin:0;font-size:.84rem;color:var(--ink-3);line-height:1.5}
+.nwp-it.tick{padding:10px 14px}
+.nwp-err{font-size:.88rem;color:var(--muted)}
+.nwp-br{margin-top:2rem}
+.nwp-back{background:none;border:1px solid var(--border-2);color:var(--ink-2,var(--ink));border-radius:9px;padding:7px 12px;font:600 .82rem Inter,sans-serif;cursor:pointer;margin-bottom:16px}
+.nwp-art{max-width:760px;background:var(--bg-2);border:1px solid var(--border);border-radius:16px;padding:22px 26px}
+.nwp-title{font-family:'Space Grotesk','Inter',sans-serif;font-size:1.6rem;line-height:1.2;margin:.5rem 0 .6rem;color:var(--ink)}
+.nwp-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.8rem;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.nwp-tools a{color:var(--bamboo-light,var(--bamboo));text-decoration:none;font-weight:500}
+.nwp-st{color:var(--muted)}
+.nwp-tg{background:var(--bg-3,#23212f);border:1px solid var(--border-2);color:var(--ink);border-radius:8px;padding:5px 10px;font:600 .76rem Inter,sans-serif;cursor:pointer}
+.nwp-body{font-size:.95rem;line-height:1.7;color:var(--ink-2,var(--ink))}
+.nwp-body p{margin:0 0 1em}
+.nwp-body ul,.nwp-body ol{padding-left:1.4em;margin:0 0 1em}
+.nwp-body img{max-width:100%;height:auto;border-radius:8px;display:block;margin:.6em auto}
+.nwp-body a{color:var(--bamboo-light,var(--bamboo))}
+.nwp-body table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.nwp-body td,.nwp-body th{border:1px solid var(--border);padding:4px 8px}
+.nwp-body h2,.nwp-body h3,.nwp-body h4{color:var(--ink);margin:1.2em 0 .5em}
+.nwp-src{font-size:.75rem;color:var(--muted);margin-top:18px;border-top:1px solid var(--border);padding-top:12px}
+@media (max-width:620px){.nwp-it{grid-template-columns:72px minmax(0,1fr);gap:12px}.nwp-th{height:64px}.nwp-th img{max-height:56px}.nwp-art{padding:16px}.nwp-title{font-size:1.3rem}}
 .tpnw{margin:0 0 1.5rem}
 .tpnw-src{display:inline-flex;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
 .tpnw-src button{border:0;background:none;color:var(--ink-3);font:600 .76rem Inter,sans-serif;padding:6px 11px;border-radius:7px;cursor:pointer}
@@ -23034,7 +23063,7 @@ window.tpLoadJornada=async function(){
       if(except!=='social'){ var s2=document.getElementById('tp-social-pop'); if(s2) s2.classList.remove('open'); var lb=document.querySelector('.tp-social-launch'); if(lb) lb.style.display=''; }
     }
     window.tpCloseTopMenus=closeMenus;
-    var PAGEMAP={home:'ini',builds:'builds',rankings:'rank',events:'com',agenda:'com',creators:'com'};
+    var PAGEMAP={home:'ini',builds:'builds',rankings:'rank',events:'com',agenda:'com',creators:'com',noticias:'com',members:'com',bazar:'com'};
     function sync(){
       var act=document.querySelector('.page-section.active');
       var id=act?act.id:'home';
@@ -24284,6 +24313,166 @@ window.TP_OFFICIAL_EVENTS=[
       if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){ e.preventDefault(); if(ov.classList.contains('open')) close(); else open(); }
     });
   }catch(e){}
+})();
+</script>
+<script>
+/* ═══ Página de notícias (fix57): lista + leitor com tradução automática ═══ */
+    window.tpTranslatePt = window.tpTranslatePt || (async (txt) => {
+      txt = String(txt||'').trim(); if (!txt) return '';
+      const key = 'tpTr:' + txt.length + ':' + txt.slice(0,60);
+      try { const c = localStorage.getItem(key); if (c) return c; } catch(e){}
+      let out = '';
+      try {
+        const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=' + encodeURIComponent(txt));
+        if (r.ok) { const j = await r.json(); out = (j[0]||[]).map(x => x && x[0] || '').join(''); }
+      } catch(e){}
+      if (!out) try {
+        const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|pt-BR&q=' + encodeURIComponent(txt.slice(0,450)));
+        if (r.ok) { const j = await r.json(); out = j?.responseData?.translatedText || ''; }
+      } catch(e){}
+      if (out) { try { localStorage.setItem(key, out); } catch(e){} }
+      return out;
+    });
+(function(){
+  var NW={items:null,filter:'all',loading:false};
+  var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function fmt(d){ if(!d) return ''; var x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:00:00':d); return isNaN(x)?d:x.getDate()+' '+meses[x.getMonth()]+' '+x.getFullYear(); }
+  function txt(h){var d=document.createElement('div');d.innerHTML=String(h||'');return (d.textContent||'').replace(/\s+/g,' ').trim();}
+  var TYPE={news:'Notícia',ticker:'Aviso',article:'Artigo','featured article':'Destaque'};
+  var CAT={development:'Desenvolvimento',community:'Comunidade',technical:'Técnico',support:'Suporte'};
+  async function tr(t){ try{ return (window.tpTranslatePt && await window.tpTranslatePt(t)) || ''; }catch(e){ return ''; } }
+  async function pool(list, n, fn){ var i=0; var run=async function(){ while(i<list.length){ var k=i++; try{ await fn(list[k],k); }catch(e){} } }; var w=[]; for(var j=0;j<n;j++) w.push(run()); await Promise.all(w); }
+
+  async function getArticle(id){
+    var key='tpNwArt:'+id;
+    try{ var c=sessionStorage.getItem(key); if(c) return JSON.parse(c); }catch(e){}
+    var d=await tibiaFetch('/v4/news/id/'+id); var a=d&&d.news; if(!a) throw new Error('sem notícia');
+    try{ sessionStorage.setItem(key, JSON.stringify(a)); }catch(e){}
+    return a;
+  }
+  function plain(html){ var d=sanitize(String(html||'').replace(/<\/(p|li|h\d|div|td|th|tr)>/gi,' $&').replace(/<br\s*\/?>/gi,' ')); return (d.textContent||'').replace(/\s+/g,' ').trim(); }
+  function firstImg(html){ var m=String(html||'').match(/<img[^>]+src="(https:\/\/static\.tibia\.com\/[^"]+)"/); return m?m[1]:''; }
+
+  window.tpNewsPageLoad = async function(){
+    if(NW.items || NW.loading) return; NW.loading=true;
+    var ld=document.getElementById('nwp-loading'), box=document.getElementById('nwp-list');
+    try{
+      var d=await tibiaFetch('/v4/news/latest');
+      NW.items=(d&&d.news||[]).map(function(n){ return {id:n.id,date:n.date,type:n.type,category:n.category,title:'',preview:txt(n.news),img:'',url:n.url}; });
+      if(ld) ld.style.display='none';
+      render();
+      // completa título, imagem e resumo das 12 primeiras, depois traduz
+      await pool(NW.items.slice(0,12), 4, async function(n){
+        var a=await getArticle(n.id); n.title=a.title||''; n.img=firstImg(a.content_html);
+        var full=plain(a.content_html||esc(a.content||'')); n.preview=full.slice(0,240); render();
+      });
+      await pool(NW.items, 4, async function(n){
+        var t=await tr(n.title); var p=await tr(n.preview.length>200?n.preview.slice(0,200).replace(/\s+\S*$/,'')+'…':n.preview);
+        if(t) n.title=t; if(p){ n.preview=p; n.pt=true; } render();
+      });
+    }catch(e){
+      if(ld) ld.style.display='none';
+      box.innerHTML='<p class="nwp-err">'+esc(e&&e.message||'Não foi possível carregar as notícias.')+'</p>';
+      NW.items=null;
+    } finally { NW.loading=false; }
+    loadBr();
+  };
+  var renderT=null;
+  function render(){ clearTimeout(renderT); renderT=setTimeout(doRender,60); }
+  function doRender(){
+    var box=document.getElementById('nwp-list'); if(!box||!NW.items) return;
+    var list=NW.items.filter(function(n){ return NW.filter==='all' || (NW.filter==='ticker' ? n.type==='ticker' : n.type!=='ticker'); });
+    if(!list.length){ box.innerHTML='<p class="nwp-err">Nada por aqui nos últimos 30 dias.</p>'; return; }
+    box.innerHTML=list.map(function(n){
+      var pv=n.preview.length>200?n.preview.slice(0,200).replace(/\s+\S*$/,'')+'…':n.preview;
+      return '<a class="nwp-it'+(n.type==='ticker'?' tick':'')+'" href="#noticia='+n.id+'">'
+        +(n.img?'<div class="nwp-th"><img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>':'')
+        +'<div class="nwp-bd"><div class="tpnw-meta"><span class="news-tag">'+(TYPE[n.type]||'Notícia')+'</span><span>'+esc(CAT[n.category]||'')+'</span><span>'+fmt(n.date)+'</span></div>'
+        +(n.title?'<h4>'+esc(n.title)+'</h4>':'')
+        +(pv?'<p>'+esc(pv)+'</p>':'')+'</div></a>';
+    }).join('');
+  }
+  window.tpNwFilter=function(f){ NW.filter=f; document.querySelectorAll('#nw-list-view .nwp-bar button').forEach(function(b){ b.classList.toggle('on', b.dataset.f===f); }); doRender(); };
+
+  var brDone=false;
+  async function loadBr(){
+    if(brDone) return; brDone=true;
+    var box=document.getElementById('nwp-br-list'); if(!box) return;
+    try{
+      var r=await fetch('https://www.tibiabr.com/wp-json/wp/v2/posts?per_page=6&_fields=date,link,title,excerpt,jetpack_featured_media_url');
+      if(!r.ok) throw 0; var posts=await r.json();
+      box.innerHTML=posts.map(function(p){
+        var ex=txt(p.excerpt&&p.excerpt.rendered); if(ex.length>160) ex=ex.slice(0,160).replace(/\s+\S*$/,'')+'…';
+        var img=p.jetpack_featured_media_url;
+        return '<a class="tpnw-it" href="'+esc(p.link)+'" target="_blank" rel="noopener">'+(img?'<img class="tpnw-img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'')
+          +'<div class="tpnw-meta"><span class="news-tag">TibiaBR</span><span>'+fmt(p.date)+'</span></div><h4>'+esc(txt(p.title&&p.title.rendered))+'</h4>'+(ex?'<p>'+esc(ex)+'</p>':'')+'<span class="tpnw-go">Ler no TibiaBR →</span></a>';
+      }).join('');
+    }catch(e){ box.innerHTML='<p class="nwp-err">Não foi possível carregar o TibiaBR agora.</p>'; }
+  }
+
+  // ── leitor ──
+  function sanitize(html){
+    var d=document.createElement('div'); d.innerHTML=String(html||'');
+    d.querySelectorAll('script,style,iframe,object,embed,form,link,meta').forEach(function(e){ e.remove(); });
+    d.querySelectorAll('*').forEach(function(e){
+      [].slice.call(e.attributes).forEach(function(at){ var nm=at.name.toLowerCase(); if(nm.indexOf('on')===0 || nm==='style' || nm==='class' || nm==='id' || nm==='width' || nm==='height' || nm==='align') e.removeAttribute(at.name); });
+      if(e.tagName==='A'){ var h=e.getAttribute('href')||''; if(/^\s*javascript:/i.test(h)) e.removeAttribute('href'); else { if(h && !/^https?:/i.test(h)) e.setAttribute('href','https://www.tibia.com/'+h.replace(/^\//,'')); e.setAttribute('target','_blank'); e.setAttribute('rel','noopener'); } }
+      if(e.tagName==='IMG'){ var s=e.getAttribute('src')||''; if(!/^https:\/\//.test(s)) e.remove(); else { e.setAttribute('loading','lazy'); e.setAttribute('onerror','this.remove()'); } }
+    });
+    return d;
+  }
+  async function translateDom(root){
+    var blocks=[].slice.call(root.querySelectorAll('p,li,h1,h2,h3,h4,h5,td,th,figcaption,blockquote,div')).filter(function(el){
+      return !el.querySelector('p,li,h1,h2,h3,h4,h5,td,th,div,blockquote,table,ul,ol') && (el.textContent||'').trim().length>1;
+    });
+    if(!blocks.length && (root.textContent||'').trim()) blocks=[root];
+    await pool(blocks, 4, async function(el){
+      var src=(el.textContent||'').replace(/\s+/g,' ').trim(); if(src.length>1800) return;
+      var imgs=[].slice.call(el.querySelectorAll('img'));
+      var r2=await tr(src); if(!r2) return;
+      el.textContent=r2; for(var i=imgs.length-1;i>=0;i--) el.insertBefore(imgs[i], el.firstChild);
+    });
+  }
+  var curId=null;
+  async function openArticle(id){
+    curId=id;
+    if(!document.getElementById('noticias').classList.contains('active')) showPage('noticias');
+    document.getElementById('nw-list-view').style.display='none';
+    document.getElementById('nw-article-view').style.display='';
+    var art=document.getElementById('nwp-art');
+    art.innerHTML='<div class="api-loading"><div class="spinner"></div> Carregando notícia...</div>';
+    window.scrollTo({top:0});
+    try{
+      var a=await getArticle(id); if(curId!==id) return;
+      var meta=(NW.items||[]).find(function(n){ return String(n.id)===String(id); })||{};
+      var orig=sanitize(a.content_html||esc(a.content||''));
+      var pt=orig.cloneNode(true);
+      art.innerHTML='<div class="tpnw-meta"><span class="news-tag">'+(TYPE[a.type||meta.type]||'Notícia')+'</span><span>'+esc(CAT[a.category||meta.category]||'')+'</span><span>'+fmt(a.date||meta.date)+'</span></div>'
+        +'<h1 class="nwp-title">'+esc(a.title||meta.title||'Aviso')+'</h1>'
+        +'<div class="nwp-tools"><span class="nwp-st">Traduzindo...</span><button type="button" class="nwp-tg" data-lang="en">Ver original em inglês</button><a href="'+esc(a.url||('https://www.tibia.com/news/?subtopic=newsarchive&id='+id))+'" target="_blank" rel="noopener">Abrir no Tibia.com →</a></div>'
+        +'<div class="nwp-body"></div><p class="nwp-src">Fonte: Tibia.com (CipSoft). Tradução automática; nomes de itens e criaturas podem sair diferentes do jogo.</p>';
+      var body=art.querySelector('.nwp-body'); body.appendChild(orig.cloneNode(true));
+      var showing='en';
+      var btn=art.querySelector('.nwp-tg'), st=art.querySelector('.nwp-st');
+      btn.onclick=function(){ body.innerHTML=''; if(showing==='pt'){ body.appendChild(orig.cloneNode(true)); showing='en'; btn.textContent='Ver em português'; } else { body.appendChild(pt.cloneNode(true)); showing='pt'; btn.textContent='Ver original em inglês'; } };
+      btn.style.display='none';
+      var tt=await tr(a.title||''); if(tt && curId===id) art.querySelector('.nwp-title').textContent=tt;
+      await translateDom(pt); if(curId!==id) return;
+      body.innerHTML=''; body.appendChild(pt.cloneNode(true)); showing='pt';
+      st.textContent='Traduzido automaticamente'; btn.style.display='';
+    }catch(e){
+      art.innerHTML='<p class="nwp-err">Não foi possível abrir essa notícia agora. '+esc(e&&e.message||'')+'</p>';
+    }
+  }
+  window.tpNwBack=function(){ curId=null; if(/^#noticia=/.test(location.hash)){ try{ history.pushState(null,'','#noticias'); }catch(e){} } document.getElementById('nw-article-view').style.display='none'; document.getElementById('nw-list-view').style.display=''; tpNewsPageLoad(); };
+  function route(){
+    var m=(location.hash||'').match(/^#noticia=(\d+)/);
+    if(m){ tpNewsPageLoad(); openArticle(m[1]); }
+    else if(location.hash==='#noticias' && curId){ tpNwBack(); }
+  }
+  window.addEventListener('hashchange', route);
+  window.addEventListener('load', function(){ setTimeout(route, 500); });
 })();
 </script>
 </body>
