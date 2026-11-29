@@ -1540,12 +1540,13 @@ async function tibiaFetch(path) {
   const urls = ['https://api.tibiadata.com' + path];
   if (CONFIG.proxy) urls.push(CONFIG.proxy + path);
   urls.push(API_FALLBACK + path);
-  let lastErr;
+  let lastErr, officialStatus = 0;
   for (const url of urls) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
     try {
       const res = await fetch(url, { headers: { 'Accept': 'application/json' }, mode: 'cors', signal: ctrl.signal });
+      if (url === urls[0]) officialStatus = res.status;
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
       if (!text.trim().startsWith('{') && !text.trim().startsWith('['))
@@ -1554,7 +1555,9 @@ async function tibiaFetch(path) {
     } catch(e) { lastErr = e; }
     finally { clearTimeout(timer); }
   }
-  throw lastErr;
+  // Mensagem clara em vez de "HTTP 404" do último espelho (fix51)
+  if (officialStatus === 404) { const e = new Error('Não encontrado no Tibia. Confira o nome exato.'); e.cause = lastErr; e.notFound = true; throw e; }
+  const e = new Error('A API do Tibia (TibiaData) não respondeu agora. Tente de novo em alguns minutos.'); e.cause = lastErr; throw e;
 }
 </script>
 
@@ -1790,7 +1793,7 @@ async function tibiaFetch(path) {
       <div style="position:relative">
         <button class="tp-tn-item" data-tn="com" data-dd="com">Comunidade <span class="tp-tn-cav">▼</span></button>
         <div class="tp-pop tp-dd" id="tp-dd-com">
-          <a class="tp-lnk" data-page="members">Membros da guild</a>
+          <a class="tp-lnk" data-page="members">Guilds</a>
           <a class="tp-lnk" data-page="agenda" data-init="tpAgendaLoad">Agenda</a>
           <a class="tp-lnk" data-page="creators" data-init="tpCreatorsLoad">Criadores</a>
           <a class="tp-lnk" data-page="bazar" data-init="tpBazarInit">Bazar</a>
@@ -1955,6 +1958,12 @@ async function tibiaFetch(path) {
         · <span class="world-players" id="wb-players">—</span> jogadores online
       </div>
       <span class="world-record" id="wb-record"></span>
+    </div>
+
+    <!-- Eventos oficiais do Tibia (fix52) -->
+    <div class="tpev reveal" id="tp-offev" style="display:none">
+      <div class="tpev-hd"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventos oficiais</h3><span class="tpev-sub">Horários a partir do server save</span></div>
+      <div id="tp-offev-list"></div>
     </div>
 
     <style>
@@ -2152,78 +2161,42 @@ async function tibiaFetch(path) {
 
   <!-- ─── MEMBERS ─── -->
   <section class="page-section" id="members">
-    <h2 class="sec-title">Membros</h2>
-    <p class="sec-sub">Lista ao vivo via TibiaData API — atualizada a cada visita.</p>
+    <h2 class="sec-title">Guilds</h2>
+    <p class="sec-sub">Busque qualquer guild do Tibia e veja os membros ao vivo, via TibiaData.</p>
 
-    <div class="api-error" id="members-error">
-      <strong>Não foi possível carregar os membros</strong>
-      <span id="members-error-msg">Verifique o nome da guild no CONFIG.</span>
+    <div class="gs-search">
+      <input id="gs-q" placeholder="Nome da guild…" autocomplete="off" onkeydown="if(event.key==='Enter')tpGuildOpen(this.value)" aria-label="Nome da guild">
+      <button type="button" onclick="tpGuildOpen(document.getElementById('gs-q').value)">Buscar</button>
+    </div>
+    <div class="ew2-err" id="gs-err" style="display:none"></div>
+    <div class="api-loading" id="gs-load" style="display:none"><div class="spinner"></div> <span id="gs-load-txt">Buscando…</span></div>
+
+    <div id="gs-list-wrap">
+      <div class="gs-listhd"><h3>Guilds em <span id="gs-world">—</span></h3><input id="gs-list-q" placeholder="Filtrar guilds…" oninput="tpGuildListFilter()" aria-label="Filtrar guilds"></div>
+      <div class="gs-list" id="gs-list"></div>
     </div>
 
-    <div id="member-filter-bar" style="display:none;margin-bottom:1.5rem">
-      <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
-        <div>
-          <label class="input-label" style="display:block;margin-bottom:4px;font-size:.68rem">Status / Rank</label>
-          <select class="tool-select" id="member-filter-rank" style="min-width:160px" onchange="applyMemberFilters()">
-            <option value="all">Todos os membros</option>
-            <option value="online">🟢 Online agora</option>
-            <option value="leader">👑 Líderes</option>
-            <option value="veteran">🎋 Veteranos</option>
-            <option value="member">🌿 Membros</option>
-          </select>
-        </div>
-        <div>
-          <label class="input-label" style="display:block;margin-bottom:4px;font-size:.68rem">Vocação</label>
-          <select class="tool-select" id="member-filter-voc" style="min-width:170px" onchange="applyMemberFilters()">
-            <option value="all">Todas as vocações</option>
-            <option value="ek">⚔️ Elite Knight</option>
-            <option value="ed">🌿 Elder Druid</option>
-            <option value="ms">🔮 Master Sorcerer</option>
-            <option value="rp">🏹 Royal Paladin</option>
-            <option value="monk">🥋 Monk</option>
-          </select>
-        </div>
-        <div>
-          <label class="input-label" style="display:block;margin-bottom:4px;font-size:.68rem">Ordenar por</label>
-          <select class="tool-select" id="member-filter-sort" style="min-width:140px" onchange="applyMemberFilters()">
-            <option value="level">Nível (maior)</option>
-            <option value="name">Nome (A-Z)</option>
-            <option value="joined">Entrada (recente)</option>
-            <option value="online">Online primeiro</option>
-          </select>
-        </div>
-        <div style="margin-top:18px">
-          <span id="member-count-badge" style="font-size:.78rem;color:var(--muted);font-weight:300"></span>
-        </div>
+    <div id="gs-guild" style="display:none">
+      <button type="button" class="ew2-btn" onclick="tpGuildBack()" style="margin-bottom:1rem">← Voltar para a lista</button>
+      <div class="gs-head" id="gs-head"></div>
+      <div class="gs-filters">
+        <input id="gs-mq" placeholder="Buscar membro…" oninput="tpGuildRender()" aria-label="Buscar membro">
+        <select class="tool-select" id="gs-rank" onchange="tpGuildRender()" aria-label="Rank"><option value="all">Todos os ranks</option></select>
+        <select class="tool-select" id="gs-voc" onchange="tpGuildRender()" aria-label="Vocação">
+          <option value="all">Todas as vocações</option><option value="ek">Knight</option><option value="ed">Druid</option><option value="ms">Sorcerer</option><option value="rp">Paladin</option><option value="monk">Monk</option>
+        </select>
+        <select class="tool-select" id="gs-sort" onchange="tpGuildRender()" aria-label="Ordenar">
+          <option value="rank">Ordem da guild</option><option value="level">Nível (maior)</option><option value="name">Nome (A-Z)</option><option value="online">Online primeiro</option><option value="joined">Entrada (recente)</option>
+        </select>
+        <label class="gs-onl"><input type="checkbox" id="gs-onlyon" onchange="tpGuildRender()"> Só online</label>
+        <span id="gs-count" class="gs-count"></span>
       </div>
-    </div>
-
-    <div class="api-loading" id="members-loading">
-      <div class="spinner"></div> Buscando membros na API TibiaData...
-    </div>
-
-    <div class="table-wrap">
-      <table class="member-table">
-        <thead id="member-thead" style="display:none">
-          <tr>
-            <th>Personagem</th>
-            <th>Vocação</th>
-            <th>Nível</th>
-            <th>Rank</th>
-            <th>Status</th>
-            <th>Entrou</th>
-          </tr>
-        </thead>
-        <tbody id="member-list"></tbody>
-      </table>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-top:2.5rem" id="voc-counts">
-      <div class="card-sm" style="text-align:center"><div class="stat-num" id="count-ek">—</div><div class="stat-label">Elite Knight</div></div>
-      <div class="card-sm" style="text-align:center"><div class="stat-num" id="count-ed">—</div><div class="stat-label">Elder Druid</div></div>
-      <div class="card-sm" style="text-align:center"><div class="stat-num" id="count-ms">—</div><div class="stat-label">Master Sorcerer</div></div>
-      <div class="card-sm" style="text-align:center"><div class="stat-num" id="count-rp">—</div><div class="stat-label">Royal Paladin</div></div>
-      <div class="card-sm" style="text-align:center"><div class="stat-num" id="count-monk">—</div><div class="stat-label">Monk</div></div>
+      <div class="table-wrap">
+        <table class="member-table">
+          <thead><tr><th>Personagem</th><th>Vocação</th><th>Nível</th><th>Rank</th><th>Status</th><th>Entrou</th></tr></thead>
+          <tbody id="gs-members"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -8569,6 +8542,7 @@ function renderMembersTable(filter) {
 }
 
 function applyMemberFilters() {
+  if (!document.getElementById('member-filter-rank')) return;   // a página Membros virou busca de guilds (fix51)
   const rank = document.getElementById('member-filter-rank').value;
   const voc  = document.getElementById('member-filter-voc').value;
   const sort = document.getElementById('member-filter-sort').value;
@@ -11542,7 +11516,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix50';
+window.TP_BUILD = '2026-11-29fix52';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -13348,7 +13322,8 @@ function showPage(id, btn) {
   if (id === 'partyfinder') {
     loadPartyFinder();
   }
-  if ((id === 'members' || id === 'about-guild') && !guildData && !window.__tpGuildLoading) {
+  if (id === 'members' && typeof tpGuildsInit === 'function') tpGuildsInit();
+  if (id === 'about-guild' && !guildData && !window.__tpGuildLoading) {
     window.__tpGuildLoading = true;
     loadGuild().finally(() => { window.__tpGuildLoading = false; });
   }
@@ -16536,6 +16511,48 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .tpc-range b{font-family:'Space Grotesk',Inter,sans-serif;font-size:2.2rem;font-weight:700;color:var(--ink)}
 .tpc-range span{flex:1;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--bamboo),var(--gold))}
 #staminacalc,#expcalc,#expsharecalc{font-variant-numeric:tabular-nums}
+.gs-search{display:flex;gap:8px;margin-bottom:1rem}
+.gs-search input,.gs-filters input:not([type=checkbox]),.gs-listhd input{flex:1;min-width:0;height:42px;background:var(--bg-2);border:1px solid var(--border-2);border-radius:10px;color:var(--ink);font:inherit;padding:0 14px}
+.gs-search button{height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--bamboo);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.gs-listhd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:1rem 0 .75rem}
+.gs-listhd h3{font-size:1rem;color:var(--ink);margin:0}
+.gs-listhd input{flex:0 1 260px;height:36px}
+.gs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.gs-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-1,#14131c);border:1px solid var(--border);border-radius:12px;color:var(--ink);cursor:pointer;text-align:left;font:inherit;min-width:0}
+.gs-item:hover{border-color:var(--bamboo)}
+.gs-item img{width:32px;height:32px;flex:none;image-rendering:pixelated}
+.gs-item b{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--bg-1,#14131c);border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin-bottom:1rem}
+.gs-head img{width:64px;height:64px;image-rendering:pixelated}
+.gs-head h3{margin:0;font-size:1.3rem;color:var(--ink)}
+.gs-head p{margin:.2rem 0 0;color:var(--ink-3);font-size:.82rem;max-width:640px}
+.gs-stats{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+.gs-stats div{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:90px}
+.gs-stats small{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.gs-stats b{font-size:1.15rem;color:var(--ink)}
+.gs-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.gs-filters input:not([type=checkbox]){flex:1 1 200px;height:38px}
+.gs-filters .tool-select{width:auto;flex:0 0 auto;height:38px}
+.gs-onl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--ink-2);cursor:pointer}
+.gs-count{font-size:.78rem;color:var(--muted);margin-left:auto}
+.gs-mlink{color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer}
+.gs-mlink:hover{color:var(--bamboo-light)}
+.tpev{background:linear-gradient(180deg,#1d1830,var(--bg-2));border:1px solid var(--border-2);border-radius:16px;padding:16px 18px;margin:1rem 0 1.5rem}
+.tpev-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.tpev-hd h3{display:flex;align-items:center;gap:8px;margin:0;font-size:1.05rem;color:var(--ink)}
+.tpev-hd h3 svg{color:var(--bamboo-light)}
+.tpev-sub{font-size:.72rem;color:var(--muted)}
+.tpev-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
+.tpev-ic{width:44px;height:44px;border-radius:11px;display:grid;place-items:center}
+.tpev-row h4{margin:0;font-size:.98rem;color:var(--ink)}
+.tpev-row p{margin:.15rem 0 0;font-size:.8rem;color:var(--ink-3);line-height:1.45}
+.tpev-cd{display:flex;gap:6px;font-variant-numeric:tabular-nums}
+.tpev-cd div{background:var(--bg-0,#0d0c12);border:1px solid var(--border-2);border-radius:8px;min-width:46px;text-align:center;padding:4px 2px}
+.tpev-cd b{display:block;font-size:1.05rem;color:var(--ink)}
+.tpev-cd small{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tpev-st{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;text-align:right}
+.tpev-st.live{color:#5fc98a}.tpev-st.soon{color:var(--ink-3)}
+@media (max-width:620px){.tpev-row{grid-template-columns:36px minmax(0,1fr)}.tpev-ic{width:36px;height:36px}.tpev-when{grid-column:1/-1}.tpev-st{text-align:left}}
 /* ══ Exercise Weapons Layout ══ */
 .ew-layout {
   display: grid;
@@ -22930,7 +22947,7 @@ window.tpLoadJornada=async function(){
       var TOOLS=[
         {l:'Início',p:'home'},{l:'Builds',p:'builds',i:'tpBuildsInit'},{l:'Calculadora de Dano',p:'dmgcalc',i:'tpDmgInit'},
         {l:'Hunt Finder',p:'huntfinder'},{l:'Party Finder',p:'partyfinder'},{l:'Loot Split',p:'lootsplit'},{l:'Bosses',p:'bosses'},
-        {l:'Imbuements',p:'imbuements'},{l:'Exercise Weapons',p:'exercisecalc'},{l:'Stamina',p:'staminacalc'},{l:'Level e exp',p:'expcalc'},{l:'Exp share',p:'expsharecalc'},{l:'Personagem',p:'character'},
+        {l:'Imbuements',p:'imbuements'},{l:'Exercise Weapons',p:'exercisecalc'},{l:'Stamina',p:'staminacalc'},{l:'Level e exp',p:'expcalc'},{l:'Exp share',p:'expsharecalc'},{l:'Personagem',p:'character'},{l:'Guilds',p:'members'},
         {l:'Guia de Quests',p:'quests'},{l:'Task Delivery',p:'delivery'},{l:'Houses',p:'houses',i:'tpHousesInit'},
         {l:'Rankings',p:'rankings'},{l:'Eventos',p:'events'},{l:'Agenda',p:'agenda',i:'tpAgendaLoad'},{l:'Criadores',p:'creators',i:'tpCreatorsLoad'},
         {l:'Bestiary',p:'bestiary',i:'tpBestiaryLoad'},{l:'Store',p:'store',i:'tpStoreLoad'},
@@ -23985,6 +24002,108 @@ window.tpLoadJornada=async function(){
   };
   function init(){ try{ tpStaminaCalc(); tpExpCalc(); tpShareCalc(); }catch(e){} }
   if(document.readyState!=='loading') init(); else document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+<script>
+/* Busca de guilds (fix51): substitui a lista fixa de membros da guild do site */
+(function(){
+  var G={world:null,guilds:[],guild:null,members:[]};
+  function g(id){ return document.getElementById(id); }
+  function esc(x){ return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function norm(x){ return (x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+  function world(){ return (typeof CONFIG!=='undefined'&&CONFIG.world)||'Gentebra'; }
+  function load(on,txt){ g('gs-load').style.display=on?'flex':'none'; if(txt) g('gs-load-txt').textContent=txt; }
+  function err(m){ var e=g('gs-err'); e.textContent=m||''; e.style.display=m?'block':'none'; }
+  function vk(v){ v=(v||'').toLowerCase(); return v.indexOf('knight')>=0?'ek':v.indexOf('druid')>=0?'ed':v.indexOf('sorcerer')>=0?'ms':v.indexOf('paladin')>=0?'rp':v.indexOf('monk')>=0?'monk':''; }
+  function dt(d){ if(!d) return '—'; var p=String(d).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d; }
+  window.tpGuildsInit=function(){
+    if(G.guild) return;
+    var w=world(); if(G.world===w && G.guilds.length) return;
+    G.world=w; g('gs-world').textContent=w; g('gs-list').innerHTML=''; err(''); load(true,'Carregando guilds de '+w+'…');
+    tibiaFetch('/v4/guilds/'+encodeURIComponent(w)).then(function(d){
+      var gd=(d&&d.guilds)||{}; G.guilds=(gd.active||[]).concat(gd.formation||[]);
+      tpGuildListFilter();
+    }).catch(function(e){ err('Não foi possível listar as guilds de '+w+' agora. Você ainda pode buscar pelo nome.'); })
+      .finally(function(){ load(false); });
+  };
+  window.tpGuildListFilter=function(){
+    var q=norm(g('gs-list-q').value), L=G.guilds.filter(function(x){ return !q||norm(x.name).indexOf(q)>=0; });
+    g('gs-list').innerHTML=L.length?L.slice(0,300).map(function(x){
+      return '<button type="button" class="gs-item" data-g="'+esc(x.name)+'">'+(x.logo_url?'<img loading="lazy" src="'+esc(x.logo_url)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'')+'<b>'+esc(x.name)+'</b></button>';
+    }).join(''):'<div class="cpg-empty" style="color:var(--muted)">Nenhuma guild encontrada.</div>';
+  };
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#gs-list .gs-item'); if(b) tpGuildOpen(b.getAttribute('data-g')); });
+  window.tpGuildOpen=function(name){
+    name=String(name||'').trim(); if(!name) return; err(''); load(true,'Buscando a guild '+name+'…');
+    tibiaFetch('/v4/guild/'+encodeURIComponent(name)).then(function(d){
+      var gu=d&&d.guild; if(!gu||!gu.name) throw new Error('nf');
+      G.guild=gu; G.members=(gu.members||[]).map(function(m,i){ return {i:i,name:m.name,voc:m.vocation||'',vk:vk(m.vocation),level:m.level||0,rank:m.rank||'',title:m.title||'',status:m.status||'offline',joined:m.joined||''}; });
+      var ranks=[]; G.members.forEach(function(m){ if(m.rank&&ranks.indexOf(m.rank)<0) ranks.push(m.rank); });
+      g('gs-rank').innerHTML='<option value="all">Todos os ranks</option>'+ranks.map(function(r){ return '<option>'+esc(r)+'</option>'; }).join('');
+      g('gs-mq').value=''; g('gs-onlyon').checked=false;
+      var on=G.members.filter(function(m){ return m.status==='online'; }).length;
+      var tl='https://www.tibia.com/community/?subtopic=guilds&page=view&GuildName='+encodeURIComponent(gu.name);
+      g('gs-head').innerHTML=(gu.logo_url?'<img src="'+esc(gu.logo_url)+'" alt="" onerror="this.style.display=\'none\'">':'')+
+        '<div><h3>'+esc(gu.name)+'</h3><p>'+esc(gu.world)+(gu.founded?' · fundada em '+dt(gu.founded):'')+' · <a href="'+tl+'" target="_blank" rel="noopener" style="color:var(--bamboo-light)">ver no tibia.com</a></p>'+(gu.description?'<p>'+esc(gu.description).slice(0,240)+'</p>':'')+'</div>'+
+        '<div class="gs-stats"><div><small>Membros</small><b>'+G.members.length+'</b></div><div><small>Online</small><b>'+on+'</b></div><div><small>Level médio</small><b>'+(G.members.length?Math.round(G.members.reduce(function(t,m){return t+m.level;},0)/G.members.length):0)+'</b></div></div>';
+      g('gs-q').value=gu.name; g('gs-list-wrap').style.display='none'; g('gs-guild').style.display='block';
+      tpGuildRender();
+    }).catch(function(e){ err('Guild "'+name+'" não encontrada no Tibia. Confira o nome exato.'); })
+      .finally(function(){ load(false); });
+  };
+  window.tpGuildBack=function(){ G.guild=null; g('gs-guild').style.display='none'; g('gs-list-wrap').style.display='block'; tpGuildsInit(); };
+  window.tpGuildRender=function(){
+    var q=norm(g('gs-mq').value), rk=g('gs-rank').value, vc=g('gs-voc').value, so=g('gs-sort').value, onl=g('gs-onlyon').checked;
+    var L=G.members.filter(function(m){ return (!q||norm(m.name).indexOf(q)>=0)&&(rk==='all'||m.rank===rk)&&(vc==='all'||m.vk===vc)&&(!onl||m.status==='online'); });
+    if(so==='level') L.sort(function(a,b){return b.level-a.level;});
+    else if(so==='name') L.sort(function(a,b){return a.name.localeCompare(b.name);});
+    else if(so==='online') L.sort(function(a,b){return (a.status==='online'?0:1)-(b.status==='online'?0:1)||a.i-b.i;});
+    else if(so==='joined') L.sort(function(a,b){return (b.joined||'').localeCompare(a.joined||'');});
+    else L.sort(function(a,b){return a.i-b.i;});
+    g('gs-count').textContent=L.length+' de '+G.members.length+' membros';
+    g('gs-members').innerHTML=L.length?L.map(function(m){
+      return '<tr><td><a class="gs-mlink" data-char="'+esc(m.name)+'">'+esc(m.name)+'</a>'+(m.title?' <span style="color:var(--muted);font-size:.75rem">('+esc(m.title)+')</span>':'')+'</td>'+
+        '<td>'+esc(m.voc)+'</td><td><span class="level-num">'+m.level+'</span></td><td>'+esc(m.rank)+'</td>'+
+        '<td>'+(m.status==='online'?'<span style="color:#54c98a;font-weight:600">Online</span>':'<span style="color:var(--muted)">Offline</span>')+'</td>'+
+        '<td style="font-size:.78rem;color:var(--muted)">'+dt(m.joined)+'</td></tr>';
+    }).join(''):'<tr><td colspan="6" style="padding:2rem;color:var(--muted);text-align:center">Nenhum membro neste filtro.</td></tr>';
+  };
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('#gs-members .gs-mlink'); if(!a) return; e.preventDefault();
+    if(window.showPage) showPage('character'); var c=g('cpg-q'); if(c) c.value=a.getAttribute('data-char'); if(typeof cpgGo==='function') cpgGo();
+  });
+})();
+</script>
+<script>
+/* Eventos oficiais na home (fix52). Datas do calendário oficial do Tibia; server save = 09:00 UTC no inverno europeu (06:00 de Brasília).
+   Para atualizar: edite a lista abaixo (start/end em UTC). Eventos que já acabaram somem sozinhos. */
+window.TP_OFFICIAL_EVENTS=[
+  {name:'Christmas', start:'2026-12-12T09:00:00Z', end:'2026-12-31T09:00:00Z', color:'#f0a0a0', bg:'#2a1f1f', icon:'<path d="M12 2 6 11h4l-5 7h14l-5-7h4z"/><path d="M12 18v4"/>',
+   desc:'Santa Claus aparece no Tibia e dá presentes. De 20 a 28/12 os Grynch Clan Goblins invadem as cidades; ajude o Ruprecht a recuperar os presentes.'},
+  {name:'Winterlight Solstice', start:'2026-12-22T09:00:00Z', end:'2027-01-10T09:00:00Z', color:'#9cc4ff', bg:'#1c2638', icon:'<path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/>',
+   desc:'Um barco para o reino gelado fica ancorado perto do porto de Svargrond. Na ilha, fale com o Frosty.'}
+];
+(function(){
+  function g(id){ return document.getElementById(id); }
+  function fmt(d){ return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}); }
+  function parts(ms){ var m=Math.max(0,Math.floor(ms/60000)); return [Math.floor(m/1440),Math.floor(m%1440/60),m%60]; }
+  function cd(ms){ var p=parts(ms); return '<div class="tpev-cd"><div><b>'+p[0]+'</b><small>dias</small></div><div><b>'+String(p[1]).padStart(2,'0')+'</b><small>horas</small></div><div><b>'+String(p[2]).padStart(2,'0')+'</b><small>min</small></div></div>'; }
+  function render(){
+    var box=g('tp-offev'), list=g('tp-offev-list'); if(!box||!list) return;
+    var now=Date.now();
+    var ev=(window.TP_OFFICIAL_EVENTS||[]).map(function(e){ return Object.assign({},e,{s:new Date(e.start),e:new Date(e.end)}); })
+      .filter(function(e){ return e.e.getTime()>now; }).sort(function(a,b){ return a.s-b.s; });
+    if(!ev.length){ box.style.display='none'; return; }
+    box.style.display='';
+    list.innerHTML=ev.map(function(e){
+      var live=e.s.getTime()<=now;
+      return '<div class="tpev-row"><div class="tpev-ic" style="background:'+e.bg+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="'+e.color+'" stroke-width="2" aria-hidden="true">'+e.icon+'</svg></div>'+
+        '<div><h4>'+e.name+' <span style="font-weight:400;color:var(--muted);font-size:.78rem">'+fmt(e.s)+' a '+fmt(e.e)+'</span></h4><p>'+e.desc+'</p></div>'+
+        '<div class="tpev-when"><div class="tpev-st '+(live?'live':'soon')+'">'+(live?'Acontecendo agora · termina em':'Começa em')+'</div>'+cd((live?e.e:e.s).getTime()-now)+'</div></div>';
+    }).join('');
+  }
+  if(document.readyState!=='loading') render(); else document.addEventListener('DOMContentLoaded',render);
+  setInterval(render,60000);
 })();
 </script>
 <script>
