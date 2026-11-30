@@ -288,3 +288,6 @@ Auditoria de 30/09: RLS ligado nas 41 tabelas, políticas da `builds` corretas (
 - [x] Função tpGo(id) abre a tela e chama o init certo
 - [x] Rodapé mostra o build real (TP_BUILD), tags "Novo" antigas removidas
 - [ ] Pedidos na fila: ferramentas Charms, Charm route e Perk shaping; página de apoio
+
+## 📐 Home: eventos e notícias alinhados (fix67)
+- [x] No desktop, Eventos e Notícias viram dois cards da mesma altura, com título na mesma linha; notícias em lista compacta (miniatura à esquerda, resumo em 2 linhas). Celular sem mudança.
