@@ -6,6 +6,12 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 
 ---
 
+## 📅 Agenda: editar/concluir/excluir (build 2026-11-30fix68)
+- [x] Botões de gestão no card da lista (dono ou moderador): Editar data e detalhes, Concluir, Excluir. Concluir também na página do evento.
+- [x] Concluir = ends_at agora (se ainda não começou, pede confirmação e ajusta starts_at).
+- [x] Excluir/Concluir agora conferem se o servidor alterou alguma linha (antes dizia "apagado" mesmo sem apagar).
+- [x] **Banco (aplicado 30/11 com ok da Kemay, migration events_select_for_manage_and_hide_ended):** a tabela `events` não tem policy de SELECT, então UPDATE/DELETE pela API afetam 0 linhas para todo mundo (testado com o usuário dono, em transação desfeita). Correção: `create policy ev_select_manage on events for select to authenticated using (creator_id = auth.uid() or is_moderator())` + filtro `ends_at > now()` no `tp_events_feed` para esconder concluídos.
+
 ## 🛒 Panda Trade (build 2026-11-30fix64)
 
 - "Bazar da Panda" virou **Panda Trade** em todo texto visível (menu, home, título da página, moderação, notificações, report de bug). O id interno da página continua `bazar` (links `#bazar` e `#bz=` seguem funcionando).

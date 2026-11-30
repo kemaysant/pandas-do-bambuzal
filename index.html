@@ -11895,7 +11895,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-30fix67';
+window.TP_BUILD = '2026-11-30fix68';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -16991,6 +16991,10 @@ document.addEventListener('DOMContentLoaded', pfInitGuildDropdown);
 .nwp-body h2,.nwp-body h3,.nwp-body h4{color:var(--ink);margin:1.2em 0 .5em}
 .nwp-src{font-size:.75rem;color:var(--muted);margin-top:18px;border-top:1px solid var(--border);padding-top:12px}
 @media (max-width:620px){.nwp-it{grid-template-columns:72px minmax(0,1fr);gap:12px}.nwp-th{height:64px}.nwp-th img{max-height:56px}.nwp-art{padding:16px}.nwp-title{font-size:1.3rem}}
+.ag-manage{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.6rem;padding-top:.6rem;border-top:1px dashed var(--border,#2b2938);font-size:.74rem;color:var(--muted)}
+.ag-manage button{background:var(--bg-3,#23212f);border:1px solid var(--border-2,#37344a);color:var(--ink,#eae8f2);border-radius:8px;padding:5px 10px;font:600 .74rem Inter,sans-serif;cursor:pointer}
+.ag-manage button:hover{border-color:var(--bamboo,#8b5cf6)}
+.ag-manage button.del{color:#e87070;border-color:#e8707066;background:transparent}
 .tpnw{margin:0 0 1.5rem}
 .tpnw-src{display:inline-flex;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
 .tpnw-src button{border:0;background:none;color:var(--ink-3);font:600 .76rem Inter,sans-serif;padding:6px 11px;border-radius:7px;cursor:pointer}
@@ -22504,7 +22508,8 @@ window.tpLoadJornada=async function(){
       +'<button class="ag-rbtn no'+(ev.my_response==='no'?' on':'')+'" onclick="tpAgendaRSVP(\''+ev.id+'\',\'no\')">✕ Não</button>'
       +'<span class="ag-count"><b>'+ev.going+'</b> vão'+(ev.maybe?' · '+ev.maybe+' talvez':'')+'</span>'
       +'<span class="ag-cal"><button onclick="location.hash=\'#event='+ev.id+'\'">📄 Abrir evento</button><button class="ag-share" onclick="tpAgendaShare(\''+ev.id+'\')">🔗 Compartilhar</button><a href="'+gcalUrl(ev)+'" target="_blank" rel="noopener">📅 Google Agenda</a></span>'
-      +'</div>';
+      +'</div>'
+      +((ev.is_mine||window.__tpIsMod)?'<div class="ag-manage"><span>'+(ev.is_mine?'Seu evento':'Moderação')+':</span><button onclick="tpAgendaEdit(\''+ev.id+'\')">✏️ Editar data e detalhes</button><button onclick="tpAgendaConclude(\''+ev.id+'\')">✅ Concluir</button><button class="del" onclick="tpAgendaDelete(\''+ev.id+'\')">🗑 Excluir</button></div>':'');
     return '<div class="ag-card'+(focus?' ag-focus':'')+'" id="agc-'+ev.id+'" style="--tc:'+t[2]+'">'
       +'<div class="ag-when"><div class="d">'+w.dd+'</div><div class="mo">'+esc(w.mo)+'</div><div class="hr">'+w.hr+'</div></div>'
       +'<div class="ag-main">'+(focus?'<span class="ag-shared-tag">🔗 '+(ev.is_mine?'Seu evento (via link)':'Compartilhado com você')+'</span>':'')
@@ -22719,9 +22724,29 @@ window.tpLoadJornada=async function(){
   };
   window.tpAgendaDelete=async function(id){
     if(!(await window.tpConfirm('Apagar este evento? Não dá pra desfazer.',{ok:'Apagar'}))) return;
-    try{ var r=await af()(SB()+'/rest/v1/events?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}}); if(!r.ok) throw new Error('del'); toast('Evento apagado.','info'); tpAgendaLoad(); if(window.tpHomeEvents) tpHomeEvents(); }
-    catch(e){ toast('Não consegui apagar.','error'); }
+    try{ var r=await af()(SB()+'/rest/v1/events?id=eq.'+id,{method:'DELETE',headers:{Accept:'application/json',Prefer:'return=representation'}}); if(!r.ok) throw new Error('del');
+      var rows=await r.json().catch(function(){return null;}); if(!Array.isArray(rows)||!rows.length) throw new Error('norows');
+      toast('Evento apagado.','info'); tpAgendaLoad(); if(window.tpHomeEvents) tpHomeEvents();
+      if(window.__EVP&&window.__EVP.id===id){ location.hash='#agenda'; } }
+    catch(e){ toast(e&&e.message==='norows'?'Não apagou: o servidor não deixou (precisa ser o dono do evento ou moderador, e estar logado).':'Não consegui apagar.','error'); }
   };
+  /* fix68: concluir = encerra agora (ends_at = agora); o evento sai da agenda. */
+  window.tpAgendaConclude=async function(id){
+    var ev=(window.__AG_EVENTS||[]).filter(function(x){return x.id===id;})[0] || (window.__EVP&&window.__EVP.data&&window.__EVP.data.event&&window.__EVP.data.event.id===id?window.__EVP.data.event:null);
+    if(ev && new Date(ev.starts_at).getTime()>Date.now()){
+      if(!(await window.tpConfirm('Esse evento ainda não começou. Concluir agora tira ele da agenda (quem confirmou presença deixa de ver). Se ele não vai mais acontecer, prefira Excluir. Concluir mesmo assim?',{ok:'Concluir'}))) return;
+    } else if(!(await window.tpConfirm('Marcar este evento como concluído? Ele sai da agenda.',{ok:'Concluir'}))) return;
+    var nowIso=new Date().toISOString(), patch={ends_at:nowIso};
+    if(ev && new Date(ev.starts_at).getTime()>Date.now()) patch.starts_at=new Date(Date.now()-60000).toISOString();
+    try{
+      var r=await af()(SB()+'/rest/v1/events?id=eq.'+id,{method:'PATCH',headers:{'Content-Type':'application/json',Accept:'application/json',Prefer:'return=representation'},body:JSON.stringify(patch)});
+      if(!r.ok) throw new Error('patch'); var rows=await r.json().catch(function(){return null;}); if(!Array.isArray(rows)||!rows.length) throw new Error('norows');
+      toast('Evento concluído. ✅','success'); tpAgendaLoad(); if(window.tpHomeEvents) tpHomeEvents();
+      if(window.__EVP&&window.__EVP.id===id&&window.tpEventPageOpen) tpEventPageOpen(id,true);
+    }catch(e){ toast(e&&e.message==='norows'?'Não concluiu: o servidor não deixou (precisa ser o dono do evento ou moderador, e estar logado).':'Não consegui concluir.','error'); }
+  };
+  // moderador vê os botões de gestão em todos os eventos
+  try{ setTimeout(function(){ var A=auth(); if(!A||!A.user) return; af()(SB()+'/rest/v1/rpc/is_moderator',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():false;}).then(function(v){ if(v===true){ window.__tpIsMod=true; if(document.getElementById('agenda')&&document.getElementById('agenda').classList.contains('active')) tpAgendaLoad(); } }).catch(function(){}); },1500); }catch(e){}
   // ── Editar evento (dono ou moderador) ──
   function agmTitle(txt){ var m=document.getElementById('agm-modal'); var h=m&&m.querySelector('.hs-sec-t'); if(h) h.textContent=txt; }
   function toLocalInput(iso){ if(!iso) return ''; var d=new Date(iso); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
@@ -23199,6 +23224,7 @@ window.tpLoadJornada=async function(){
         +'<span style="flex:1"></span>'
         +'<button class="evp-abtn" onclick="tpAgendaShare(\''+ev.id+'\')">🔗 Compartilhar</button>'
         +(can?'<button class="evp-abtn" onclick="tpAgendaEdit(\''+ev.id+'\')">✏️ Editar</button>':'')
+        +(can?'<button class="evp-abtn" onclick="tpAgendaConclude(\''+ev.id+'\')">✅ Concluir</button>':'')
         +(can?'<button class="evp-abtn" style="color:var(--red,#e87070);border-color:var(--red,#e87070);background:transparent" onclick="tpAgendaDelete(\''+ev.id+'\')">🗑 Excluir</button>':'')
       +'</div></div></div>';
     var info='<div class="evp-grid">'
