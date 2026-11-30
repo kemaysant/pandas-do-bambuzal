@@ -1551,12 +1551,15 @@ async function tibiaFetch(path) {
       const text = await res.text();
       if (!text.trim().startsWith('{') && !text.trim().startsWith('['))
         throw new Error(`Non-JSON: ${text.slice(0,60)}`);
-      return JSON.parse(text);
+      const _j = JSON.parse(text);
+      try { window.tpDataOk && window.tpDataOk(); } catch(_e) {}
+      return _j;
     } catch(e) { lastErr = e; }
     finally { clearTimeout(timer); }
   }
   // Mensagem clara em vez de "HTTP 404" do último espelho (fix51)
-  if (officialStatus === 404) { const e = new Error('Não encontrado no Tibia. Confira o nome exato.'); e.cause = lastErr; e.notFound = true; throw e; }
+  if (officialStatus === 404) { try { window.tpDataOk && window.tpDataOk(); } catch(_e) {} const e = new Error('Não encontrado no Tibia. Confira o nome exato.'); e.cause = lastErr; e.notFound = true; throw e; }
+  try { window.tpDataFail && window.tpDataFail(); } catch(_e) {}
   const e = new Error('A API do Tibia (TibiaData) não respondeu agora. Tente de novo em alguns minutos.'); e.cause = lastErr; throw e;
 }
 </script>
@@ -1840,6 +1843,101 @@ async function tibiaFetch(path) {
     </div>
   </div>
 
+  <!-- Aviso: Tibia fora do ar / manutenção (fix62) -->
+  <style>
+  :root{--tpmt-bg:#2a1d0a;--tpmt-bd:#5a3c12;--tpmt-ac:#f0a94a}
+  body.light{--tpmt-bg:#fff4e2;--tpmt-bd:#f0c98a;--tpmt-ac:#a8620a}
+  #tp-mt{display:none;background:var(--tpmt-bg);border-bottom:1px solid var(--tpmt-bd)}
+  #tp-mt.on{display:block}
+  #tp-mt .in{max-width:1180px;margin:0 auto;display:flex;gap:.85rem;align-items:flex-start;padding:.75rem max(16px,env(safe-area-inset-right,0px)) .75rem max(16px,env(safe-area-inset-left,0px))}
+  #tp-mt svg{flex:none;margin-top:.15rem;color:var(--tpmt-ac)}
+  #tp-mt .tx{flex:1;min-width:0}
+  #tp-mt strong{color:var(--tpmt-ac);font-weight:700;font-size:.92rem}
+  #tp-mt p{margin:.15rem 0 0;color:var(--ink-2);font-size:.84rem;line-height:1.5}
+  #tp-mt .ch{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
+  #tp-mt .ch span{font-size:.72rem;border:1px solid var(--tpmt-bd);color:var(--ink-2);border-radius:999px;padding:.08rem .55rem}
+  #tp-mt .x{flex:none;background:none;border:0;color:var(--ink-3);font-size:1.15rem;line-height:1;cursor:pointer;padding:.2rem .3rem}
+  #tp-mt .x:focus-visible{outline:2px solid var(--tpmt-ac)}
+  .tpmt-msg{color:var(--tpmt-ac)!important}
+  </style>
+  <div id="tp-mt" role="status" aria-live="polite">
+    <div class="in">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>
+      <div class="tx">
+        <strong id="tp-mt-t"></strong>
+        <p id="tp-mt-p"></p>
+        <div class="ch"><span>Notícias</span><span>Online agora</span><span>Hoje no Tibia</span><span>Bazar</span><span>Busca de personagem</span><span>Guilds</span><span>Rankings</span></div>
+      </div>
+      <button class="x" type="button" aria-label="Fechar aviso" onclick="tpMtClose()">×</button>
+    </div>
+  </div>
+  <script>
+  /* Aviso de Tibia fora do ar (fix62).
+     TP_MANUTENCAO: 'auto' = aparece sozinho quando o TibiaData falha 2+ vezes seguidas e some quando volta;
+                    'on'   = força o aviso com o texto de manutenção (TP_MANUTENCAO_MOTIVO);
+                    'off'  = nunca mostra. */
+  window.TP_MANUTENCAO = 'auto';
+  window.TP_MANUTENCAO_MOTIVO = 'O Tibia está em manutenção para o Winter Update.';
+  (function(){
+    /* mode: '' (tudo ok) | 'tibia' (API do Tibia fora) | 'net' (a internet do visitante está ruim) */
+    var fails = 0, mode = '', probing = false;
+    var REST = 'Enquanto isso, as partes do site que puxam dados de lá ficam indisponíveis. O resto (calculadoras, builds, hunt finder, loot split) funciona normal.';
+    function closed(){ try{ return sessionStorage.getItem('tpMtClosed')==='1'; }catch(e){ return false; } }
+    function cur(){ if (window.TP_MANUTENCAO==='on') return 'man'; if (window.TP_MANUTENCAO==='off') return ''; return mode; }
+    window.tpIsDown = function(){ return !!cur(); };
+    window.tpDownMsg = function(){
+      var m = cur();
+      if (m==='man') return 'O Tibia está em manutenção. Volta assim que o servidor voltar.';
+      if (m==='net') return 'Não carregou: sua conexão parece instável. Tente recarregar a página.';
+      return 'Indisponível agora: o Tibia está fora do ar ou instável. Volta assim que o tibia.com responder.';
+    };
+    function paint(){
+      var m = cur(), on = !!m, b = document.getElementById('tp-mt');
+      if (b){
+        var T = { man: window.TP_MANUTENCAO_MOTIVO, net: 'Sua conexão com a internet parece instável.', tibia: 'O Tibia está fora do ar ou instável no momento.' };
+        var P = { man: 'Enquanto o tibia.com estiver fora, as partes do site que puxam dados de lá ficam indisponíveis. O resto (calculadoras, builds, hunt finder, loot split) funciona normal.',
+                  net: 'Algumas partes do site que buscam dados do Tibia podem não carregar. As ferramentas que já abriram continuam funcionando; quando a conexão melhorar, recarregue a página.',
+                  tibia: 'Pode ser manutenção (como no server save) ou instabilidade no tibia.com. ' + REST };
+        if (on){ document.getElementById('tp-mt-t').textContent = T[m]; document.getElementById('tp-mt-p').textContent = P[m]; }
+        var ch = b.querySelector('.ch'); if (ch) ch.style.display = (m==='net') ? 'none' : '';
+        b.classList.toggle('on', on && !closed());
+      }
+      document.querySelectorAll('[data-tpdown]').forEach(function(el){
+        if (on){ if(!el.hasAttribute('data-tpdown-orig')) el.setAttribute('data-tpdown-orig', el.textContent); el.textContent = window.tpDownMsg(); el.classList.add('tpmt-msg'); }
+        else if (el.hasAttribute('data-tpdown-orig')){ el.textContent = el.getAttribute('data-tpdown-orig'); el.removeAttribute('data-tpdown-orig'); el.classList.remove('tpmt-msg'); }
+      });
+      var so = document.getElementById('stat-online');
+      if (so){
+        var st = so.textContent.trim();
+        if (on && m!=='net' && (st==='—' || st==='')){ so.textContent='fora'; so.classList.add('tpmt-msg'); so.title='Tibia fora do ar ou instável'; }
+        else if ((!on || m==='net') && st==='fora'){ so.textContent='—'; so.classList.remove('tpmt-msg'); so.title=''; }
+      }
+    }
+    function set(m){ if (m!==mode){ mode=m; paint(); } }
+    /* Antes de culpar o Tibia, testa a internet do visitante: busca um arquivo pequeno do próprio site.
+       Se nem ele vem em 6 s, o problema é a conexão de quem está acessando. */
+    function probe(){
+      if (probing) return; probing = true;
+      var ctrl = new AbortController(), t = setTimeout(function(){ ctrl.abort(); }, 6000);
+      fetch('/robots.txt?tpnet=' + Date.now(), { cache: 'no-store', signal: ctrl.signal })
+        .then(function(r){ set(r.ok ? 'tibia' : 'net'); })
+        .catch(function(){ set('net'); })
+        .finally(function(){ clearTimeout(t); probing = false; });
+    }
+    window.tpMtPaint = paint;
+    window.tpDataFail = function(){
+      fails++;
+      if (navigator.onLine === false){ set('net'); return; }
+      if (fails >= 2) probe();
+    };
+    window.tpDataOk = function(){ fails = 0; set(''); };
+    window.addEventListener('offline', function(){ set('net'); });
+    window.addEventListener('online', function(){ if (mode==='net'){ fails = 0; set(''); } });
+    window.tpMtClose = function(){ try{ sessionStorage.setItem('tpMtClosed','1'); }catch(e){} var b=document.getElementById('tp-mt'); if(b) b.classList.remove('on'); };
+    if (document.readyState!=='loading') paint(); else document.addEventListener('DOMContentLoaded', paint);
+  })();
+  </script>
+
   <!-- Modal de conta (login/cadastro) -->
   <div id="tp-modal" class="tp-modal" data-mode="login">
     <div class="tp-modal-card">
@@ -1963,6 +2061,53 @@ async function tibiaFetch(path) {
       </div>
       <span class="world-record" id="wb-record"></span>
     </div>
+
+    <!-- Winter Update 2026 (fix62). Some sozinho depois de TP_WU26_ATE. -->
+    <style>
+    :root{--wu-bg:#0f1c2b;--wu-bd:#1f3b57;--wu-ac:#8fd3ff;--wu-ic:#0b2238}
+    body.light{--wu-bg:#eaf5fd;--wu-bd:#b9d9f0;--wu-ac:#14659c;--wu-ic:#d9eefb}
+    .tpwu{margin:1rem 0 1.5rem;border:1px solid var(--wu-bd);border-radius:16px;background:linear-gradient(160deg,var(--wu-bg),var(--bg-1) 70%);overflow:hidden}
+    .tpwu-hd{display:flex;gap:1rem;align-items:center;padding:1rem 1.2rem .9rem;border-bottom:1px solid var(--wu-bd);flex-wrap:wrap}
+    .tpwu-ic{width:44px;height:44px;border-radius:10px;background:var(--wu-ic);border:1px solid var(--wu-bd);display:grid;place-items:center;flex:none;color:var(--wu-ac)}
+    .tpwu-tt{flex:1;min-width:0}
+    .tpwu-tt h3{margin:0;font-family:'Space Grotesk','Inter',sans-serif;font-size:1.2rem;color:var(--ink)}
+    .tpwu-tt p{margin:.1rem 0 0;color:var(--ink-3);font-size:.85rem}
+    .tpwu-pill{font:500 .68rem 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--wu-ac);border:1px solid var(--wu-bd);border-radius:999px;padding:.2rem .6rem;background:var(--wu-ic);white-space:nowrap}
+    .tpwu-gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--wu-bd)}
+    .tpwu-it{background:var(--bg-1);padding:.95rem 1.1rem;min-width:0}
+    .tpwu-it h4{margin:0 0 .3rem;font-size:.9rem;font-weight:700;color:var(--ink);display:flex;gap:.45rem;align-items:center}
+    .tpwu-it h4 i{width:6px;height:6px;border-radius:2px;background:var(--wu-ac);display:inline-block;flex:none}
+    .tpwu-it p{margin:0;font-size:.82rem;color:var(--ink-2);line-height:1.5}
+    .tpwu-it em{font-style:normal;color:var(--ink);font-weight:600}
+    .tpwu-ft{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 1.2rem;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+    .tpwu-ft button{background:none;border:0;color:var(--bamboo-light);font:600 .84rem inherit;cursor:pointer;padding:0}
+    .tpwu-ft button:hover{text-decoration:underline}
+    @media(max-width:860px){.tpwu-gr{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.tpwu-gr{grid-template-columns:1fr}.tpwu-pill{display:none}.tpwu-hd{padding:.9rem 1rem}}
+    </style>
+    <section class="tpwu reveal" id="tp-wu26" aria-labelledby="tpwu-t">
+      <div class="tpwu-hd">
+        <div class="tpwu-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3.5 12 6l3-2.5M9 20.5 12 18l3 2.5"/></svg></div>
+        <div class="tpwu-tt"><h3 id="tpwu-t">Winter Update 2026 chegou</h3><p>Lançado em 30/11, no server save. Veja o que muda.</p></div>
+        <span class="tpwu-pill">Novo · 30/11</span>
+      </div>
+      <div class="tpwu-gr">
+        <div class="tpwu-it"><h4><i></i>Banner's Return</h4><p>Ilha vulcânica nova, o <em>Onyx Massif</em>, com três hunts de omega knights: Onyx Massif, Darkfire Gorge e Red Gullet. Boss Archfoe repetível com dificuldade ajustável. Precisa de Premium e The Order of the Stag.</p></div>
+        <div class="tpwu-it"><h4><i></i>I Smell a Rat</h4><p>Quest dos ratos em Rattica, com os bosses Ratasha, Rathena, Rathilda, Rattila e <em>The Greedking</em>, a Greed Dimension e equipamentos de level 150.</p></div>
+        <div class="tpwu-it"><h4><i></i>Daily Reward e Bounties</h4><p>Daily Reward novo de 7 dias, com um Bounty Reroll Token por dia. Chegam as Elite Bounty Tasks, que também rendem dust, e as raras tasks Platinum, com 8x as recompensas.</p></div>
+        <div class="tpwu-it"><h4><i></i>Wheel of Destiny e gemas</h4><p>A afinidade de domínio sai das gemas: qualquer gema revelada entra em qualquer espaço compatível com a qualidade dela. Dá pra usar até oito gemas.</p></div>
+        <div class="tpwu-it"><h4><i></i>Equipamentos novos</h4><p>Botas e calças <em>Corrupted Moonsilver</em> por vocação, Rat Claws para monk e quatro Rings of the Gullet (só funcionam em Red Gullet).</p></div>
+        <div class="tpwu-it"><h4><i></i>Qualidade de vida</h4><p>Magias de onda e de feixe podem mirar no cursor sem alvo, o Market volta para o stash com os filtros, e há atalho para marcar posição no minimapa.</p></div>
+      </div>
+      <div class="tpwu-ft">
+        <span>Versão 15.40 · Fontes: teasers oficiais do Tibia.com e TibiaWiki</span>
+        <button type="button" onclick="showPage('winterupdate')">Ver tudo sobre o update →</button>
+      </div>
+    </section>
+    <script>
+    window.TP_WU26_ATE = '2026-12-14T09:00:00Z';   /* depois dessa data o card some da home (a página continua em #winterupdate) */
+    (function(){ try{ if (Date.now() > new Date(window.TP_WU26_ATE).getTime()){ var c=document.getElementById('tp-wu26'); if(c) c.style.display='none'; } }catch(e){} })();
+    </script>
 
     <!-- Eventos oficiais do Tibia (fix52) -->
     <div class="tpev reveal" id="tp-offev" style="display:none">
@@ -6411,6 +6556,108 @@ PlayerName (Leader)
   </section>
   <!-- ─── CALCULADORAS RÁPIDAS (fix50) ─── -->
   <!-- ═══ NOTÍCIAS (fix57) ═══ -->
+  <!-- Página: Winter Update 2026 (fix62) -->
+  <section class="page-section" id="winterupdate">
+    <style>
+    #winterupdate .wp{max-width:820px}
+    #winterupdate .back{background:none;border:0;color:var(--bamboo-light);font:500 .85rem inherit;cursor:pointer;padding:0;margin-bottom:1rem}
+    #winterupdate .lbl{font:500 .68rem 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--bamboo-light)}
+    #winterupdate .lead{color:var(--ink-2);margin:0 0 1rem;max-width:68ch;line-height:1.6}
+    #winterupdate .toc{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.2rem}
+    #winterupdate .toc button{font:500 .78rem inherit;border:1px solid var(--wu-bd);background:var(--wu-bg);color:var(--wu-ac);border-radius:999px;padding:.2rem .7rem;cursor:pointer}
+    #winterupdate .blk{border-top:1px solid var(--border);padding:1.1rem 0 .4rem}
+    #winterupdate h3{font-family:'Space Grotesk','Inter',sans-serif;font-size:1.2rem;margin:0 0 .5rem;color:var(--ink)}
+    #winterupdate .blk p,#winterupdate .blk li{color:var(--ink-2);font-size:.92rem;max-width:68ch;line-height:1.6}
+    #winterupdate .blk b{color:var(--ink);font-weight:600}
+    #winterupdate .hunts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.7rem 0}
+    #winterupdate .hunts div{background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem;min-width:0}
+    #winterupdate .hunts h4{margin:0 0 .25rem;font-size:.88rem;color:var(--wu-ac)}
+    #winterupdate .hunts p{margin:0;font-size:.82rem}
+    #winterupdate .tbl{overflow-x:auto;margin:.7rem 0}
+    #winterupdate table{border-collapse:collapse;width:100%;font-size:.84rem;min-width:420px}
+    #winterupdate th,#winterupdate td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--border);color:var(--ink-2)}
+    #winterupdate th{font:500 .68rem 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+    #winterupdate td:first-child{font-variant-numeric:tabular-nums;color:var(--wu-ac);width:3rem}
+    #winterupdate .credits{font-size:.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:.8rem;margin-top:1rem}
+    @media(max-width:640px){#winterupdate .hunts{grid-template-columns:1fr}}
+    </style>
+    <article class="wp">
+      <button type="button" class="back" onclick="showPage('home',document.querySelector('[onclick*=&quot;showPage(\'home\'&quot;]'))">← Voltar para o início</button>
+      <div class="lbl">Notícias · Atualização 15.40</div>
+      <h2 class="sec-title">Winter Update 2026: tudo o que mudou</h2>
+      <p class="lead">O update de inverno saiu em 30/11, no server save. Este ano a CipSoft focou em melhorar sistemas que já existiam (Daily Reward, Bounty Tasks e gemas) e trouxe duas quests novas: uma ilha vulcânica para quem já está no endgame e uma cidade de ratos para quem está por volta do level 150.</p>
+      <nav class="toc" aria-label="Nesta página">
+        <button type="button" data-go="wu-banner">Banner's Return</button><button type="button" data-go="wu-rat">I Smell a Rat</button><button type="button" data-go="wu-daily">Daily Reward</button><button type="button" data-go="wu-bounty">Bounties</button><button type="button" data-go="wu-gems">Wheel e gemas</button><button type="button" data-go="wu-qol">Qualidade de vida</button>
+      </nav>
+
+      <div class="blk" id="wu-banner">
+        <h3>Banner's Return</h3>
+        <p>Você segue a Captain Marie-Denise Banner até o <b>Onyx Massif</b>, uma ilha vulcânica nova. A quest não é linear: novas rotas e atalhos abrem conforme você avança. Precisa de Premium e de ter feito The Order of the Stag.</p>
+        <div class="hunts">
+          <div><h4>Onyx Massif</h4><p>Começo da ilha, densidade de monstros moderada. Um pouco mais fácil que o Bloodfire Gorge (Isle of Ada).</p></div>
+          <div><h4>Darkfire Gorge</h4><p>A maior área da ilha, mais monstros e espaço aberto. Um pouco mais difícil que o Bloodfire Gorge.</p></div>
+          <div><h4>Red Gullet</h4><p>O coração da ilha, com os omega knights mais fortes, os Builders. A dificuldade sobe com o seu scorch level.</p></div>
+        </div>
+        <p>Recompensas: equipamentos novos para pernas e pés (linha <b>Corrupted Moonsilver</b>, um por vocação), outfit novo, achievements e um boss Archfoe no final que pode ser enfrentado de novo, com dificuldade ajustável. Os quatro Rings of the Gullet funcionam só dentro de Red Gullet.</p>
+      </div>
+
+      <div class="blk" id="wu-rat">
+        <h3>I Smell a Rat</h3>
+        <p>Walton, um detento do Hushwell Asylum obcecado por ratos, jura que existe uma cidade de ratos. Ele está certo: é <b>Rattica</b>. A quest é pensada para quem tem menos experiência e conta a história da civilização perdida dos ratos e da ganância por trás da briga com os humanos. Precisa de Premium.</p>
+        <div class="hunts">
+          <div><h4>Rattica Outskirts</h4><p>Ratos gigantes. Serve de introdução, mas dá pra caçar.</p></div>
+          <div><h4>Warrens e Underbelly</h4><p>Hoarder rats que usam magia e greedcarrier rats à distância. Dificuldade parecida com os Hyaena Lairs.</p></div>
+          <div><h4>Greed Dimension</h4><p>Liberada depois de três bosses e um adversário final. Dificuldade perto do Asura Palace.</p></div>
+        </div>
+        <p>Bosses: Ratasha, Rathena, Rathilda, Rattila e The Greedking. Recompensas: três montarias de rato, equipamentos para level 150 (como Rat Claws, quivers, os spellbooks Arcane e Verdant Ratbook e o escudo Ratguard) e achievements.</p>
+      </div>
+
+      <div class="blk" id="wu-daily">
+        <h3>Daily Reward novo</h3>
+        <p>As recompensas agora saem com um clique e todo dia vem um <b>Bounty Reroll Token</b>. Entra o <b>Cosmetic Token</b>: vale 1 Tibia Coin na Store, só para cosméticos, e fica preso ao personagem. O XP boost do Daily Reward e o da Store agora somam enquanto os dois estiverem ativos.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Dia</th><th>Free</th><th>Premium</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>2 Cosmetic Tokens</td><td>4 Cosmetic Tokens</td></tr>
+            <tr><td>2</td><td>1 Prey Wildcard</td><td>2 Prey Wildcards</td></tr>
+            <tr><td>3</td><td>1 Temporary Temple Teleport Scroll</td><td>1 Temporary Temple Teleport Scroll</td></tr>
+            <tr><td>4</td><td>XP boost 10% (30 min)</td><td>XP boost 25% (30 min)</td></tr>
+            <tr><td>5</td><td>3 Cosmetic Tokens</td><td>6 Cosmetic Tokens</td></tr>
+            <tr><td>6</td><td>1 Prey Wildcard</td><td>2 Prey Wildcards</td></tr>
+            <tr><td>7</td><td>XP boost 20% (30 min)</td><td>XP boost 50% (30 min)</td></tr>
+          </tbody>
+        </table></div>
+        <p>Os bônus das resting areas não dependem mais da sequência: Premium tem todos sempre, Free tem regeneração de vida e mana. A sequência agora dá +1% de chance por dia (até 7%) de ganhar 100% a mais de XP de proficiência de arma.</p>
+      </div>
+
+      <div class="blk" id="wu-bounty">
+        <h3>Bounty Tasks Elite e Platinum</h3>
+        <p>Marcando a opção Elite no Bounty Board, as próximas tasks sorteadas vêm no modo difícil: os monstros causam 100% mais dano e recebem 50% menos. Em troca, a task dá 100% mais XP e, para Premium, dust conforme a dificuldade. Além das Silver e Gold, agora existem as raras tasks <b>Platinum</b>, com 8x as recompensas.</p>
+      </div>
+
+      <div class="blk" id="wu-gems">
+        <h3>Wheel of Destiny e gemas</h3>
+        <p>A afinidade de domínio sai: qualquer gema revelada entra em qualquer espaço da qualidade certa e mantém a cor da vocação. A Vessel Resonance também sai. No lugar, a Wheel ganha oito perks <b>Gem Vessel</b> (duas por domínio), cada uma com +1 de dano e cura e um espaço de gema a mais. Dá pra usar até oito gemas: duas lesser, duas regular e quatro greater. No Gem Atelier, a opção <b>Reshape</b> deixa jogadores Premium sortear de novo os mods de uma gema, dentro de um templo.</p>
+      </div>
+
+      <div class="blk" id="wu-qol">
+        <h3>Qualidade de vida</h3>
+        <ul>
+          <li>Magias de onda (wave) e de feixe (beam) podem ser lançadas na direção do cursor, sem alvo. Na diagonal, saem para leste ou oeste.</li>
+          <li>Fechar o Market aberto pelo stash volta para o stash com a mesma ordenação e filtros.</li>
+          <li>Hotkey nova para marcar sua posição atual no minimapa.</li>
+        </ul>
+      </div>
+
+      <p class="credits">Fontes: teasers oficiais da CipSoft para o Winter Update 2026 (Tibia.com) e a página do update no TibiaWiki. Texto resumido pelo Tibia Panda. Os teasers são de antes do lançamento; se algo mudou na versão final, atualizamos aqui.</p>
+    </article>
+    <script>
+    (function(){ var s=document.getElementById('winterupdate'); if(!s) return;
+      s.querySelectorAll('.toc [data-go]').forEach(function(b){ b.addEventListener('click',function(){ var t=document.getElementById(b.getAttribute('data-go')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }); });
+    })();
+    </script>
+  </section>
+
   <section class="page-section" id="noticias">
     <div id="nw-list-view">
       <h2 class="sec-title">Notícias do Tibia</h2>
@@ -11537,7 +11784,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-29fix61';
+window.TP_BUILD = '2026-11-30fix63';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -13394,7 +13641,28 @@ function showPage(id, btn) {
     var _keep=_m && _deep[_m[1]]===id;   // entrando na MESMA página do deep-link → preserva o link rico
     if(!_keep && _cur!==id){ window.__tpSupHash=true; location.hash='#'+id; }
   }catch(_e){}
+  if (window.tpTrackPage) window.tpTrackPage(id);
 }
+
+// ─── Google Analytics: cada troca de tela vira uma página (fix63). Sem isso o GA só via a home. ───
+window.tpTrackPage = function(id){
+  try{
+    if (typeof gtag !== 'function' || !id) return;
+    if (window.__tpLastTracked === id) return;
+    var first = !window.__tpLastTracked; window.__tpLastTracked = id;
+    if (first && id === 'home') return;          // a home já é contada pelo gtag('config') no carregamento
+    var sec = document.getElementById(id), t = '';
+    var b = document.querySelector('.nav-btn[onclick*="showPage(\''+id+'\'"] .nav-label');
+    if (b) t = b.textContent.trim();
+    if (!t && sec){ var h = sec.querySelector('h1,h2,.sec-title'); if (h) t = h.textContent.trim(); }
+    if (!t) t = id;
+    gtag('event', 'page_view', {
+      page_title: t.slice(0,80) + ' · Tibia Panda',
+      page_location: location.origin + '/' + id,
+      page_path: '/' + id
+    });
+  }catch(e){}
+};
 
 // ─── Roteador por hash: abre a página certa a partir do link (#bestiary, #agenda, …) ───
 window.__tpPageIds=null;
@@ -13623,7 +13891,7 @@ async function loadBoostedBosses() {
     const hb = document.getElementById('home-boosted');
     if (hb) {
       hb.style.display = 'flex';
-      hb.innerHTML = '<p style="font-size:.82rem;color:var(--muted);font-weight:300;padding:.5rem 0">Dados do dia indisponíveis no momento.</p>';
+      hb.innerHTML = '<p data-tpdown style="font-size:.82rem;color:var(--muted);font-weight:300;padding:.5rem 0">Dados do dia indisponíveis no momento.</p>'; if (window.tpMtPaint) tpMtPaint();
     }
   }
 }
@@ -15586,7 +15854,7 @@ async function loadHomeNews() {
   } catch(err) {
     console.warn('News error:', err);
     if (loading) loading.style.display = 'none';
-    if (container) container.innerHTML = '<p style="font-size:.85rem;color:var(--muted);font-weight:300">Não foi possível carregar as notícias.</p>';
+    if (container) container.innerHTML = '<p data-tpdown style="font-size:.85rem;color:var(--muted);font-weight:300">Não foi possível carregar as notícias.</p>'; if (window.tpMtPaint) tpMtPaint();
   }
 }
 </script>
@@ -24426,7 +24694,7 @@ window.tpTranslatePt = async (txt) => {
       });
     }catch(e){
       if(ld) ld.style.display='none';
-      box.innerHTML='<p class="nwp-err">'+esc(e&&e.message||'Não foi possível carregar as notícias.')+'</p>';
+      box.innerHTML='<p class="nwp-err" data-tpdown>'+esc(e&&e.message||'Não foi possível carregar as notícias.')+'</p>'; if(window.tpMtPaint) tpMtPaint();
       NW.items=null;
     } finally { NW.loading=false; }
   };

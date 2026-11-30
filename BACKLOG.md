@@ -1,10 +1,28 @@
 # Tibia Panda — Produto · Status & Backlog
 
-_Atualizado: 2026-11-29_
+_Atualizado: 2026-11-30_
 
 Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade. Regra permanente: **dados reais, nunca inventados**. O produto cresceu além das builds: hoje tem bosses, eventos/agenda, hunt analyser, economia (Panda Coins)/store e conta social. Esta primeira parte é o **roadmap atual por área**; a parte detalhada de **Builds & Ferramentas** segue preservada mais abaixo.
 
 ---
+
+## 📊 Analytics por página (build 2026-11-30fix63)
+
+- `showPage()` agora chama `tpTrackPage(id)`, que manda um `page_view` pro GA4 (G-W5SB3RZ98J) com `page_path` = `/<id da página>` e título = nome no menu. Antes o GA só via "Tibia Panda · Ferramentas…" porque o site troca de tela pelo `#`.
+- A primeira carga da home não manda evento extra (o `gtag('config')` já conta). Trocar pra mesma página duas vezes seguidas não conta em dobro.
+- Ver no GA: Relatórios › Engajamento › Páginas e telas, dimensão "Caminho da página". Os dados aparecem a partir do push.
+- [ ] Deep-links (#build=, #event=, #user=, #noticia=) ainda não viram página própria no GA.
+
+## ❄️ Winter Update + aviso de Tibia fora (build 2026-11-30fix62)
+
+- **Aviso automático de Tibia fora do ar** (faixa laranja abaixo do menu, todas as páginas). `window.TP_MANUTENCAO` no index.html: `'auto'` (padrão), `'on'` (força o texto de `TP_MANUTENCAO_MOTIVO`) ou `'off'`.
+  - Automático: `tibiaFetch` avisa sucesso/falha. Com 2 falhas seguidas, o site testa a internet do visitante buscando `/robots.txt`. Se nem isso vem em 6 s (ou `navigator.onLine` é falso), mostra "Sua conexão parece instável"; senão mostra "O Tibia está fora do ar ou instável". Qualquer chamada que volte com sucesso esconde o aviso.
+  - Mensagens cinza de erro (Hoje no Tibia, notícias da home, página Notícias) e o "Online agora" mudam de texto enquanto o aviso está ativo (`data-tpdown`).
+  - Visitante pode fechar no ×; fica fechado até fechar a aba.
+- **Card do Winter Update 2026** na home, acima de Eventos oficiais. Some sozinho depois de `TP_WU26_ATE` (2026-12-14).
+- **Página `#winterupdate`** com o resumo completo (Banner's Return, I Smell a Rat, Daily Reward, Bounties, Wheel/gemas, QoL). Texto nosso; crédito só Tibia.com e TibiaWiki (regra: não citar outros fansites).
+- [ ] Conferir o texto com a notícia oficial de lançamento quando o tibia.com voltar (teasers são de antes do lançamento).
+- [ ] Depois de 14/12: tirar o card e decidir se a página fica.
 
 ## 🐞 Revisão geral 29/11 (builds 2026-11-29fix43 e fix44)
 - [x] fix51: página Membros virou busca de Guilds (lista do mundo + busca por nome + filtros de membro); erro de API agora explica (não encontrado vs TibiaData fora do ar).
