@@ -6,6 +6,12 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 
 ---
 
+## 🛒 Panda Trade (build 2026-11-30fix64)
+
+- "Bazar da Panda" virou **Panda Trade** em todo texto visível (menu, home, título da página, moderação, notificações, report de bug). O id interno da página continua `bazar` (links `#bazar` e `#bz=` seguem funcionando).
+- Saiu da home o card cinza "Bazar · Em breve".
+- [ ] **Char Bazaar (filtro do bazar oficial de personagens: level, skills, preço)** — adiado, é bem mais complexo. Fica no backlog.
+
 ## 📊 Analytics por página (build 2026-11-30fix63)
 
 - `showPage()` agora chama `tpTrackPage(id)`, que manda um `page_view` pro GA4 (G-W5SB3RZ98J) com `page_path` = `/<id da página>` e título = nome no menu. Antes o GA só via "Tibia Panda · Ferramentas…" porque o site troca de tela pelo `#`.
@@ -273,3 +279,12 @@ Auditoria de 30/09: RLS ligado nas 41 tabelas, políticas da `builds` corretas (
 - Regra permanente: **sempre recalcular o dano** com o equipamento escolhido ao criar/editar (salvo em `builds.dano`).
 - Índices das fatias da roda são **1:1** entre `TP_WHEEL` (site) e a calculadora; a adjacência real (radial+lateral) e o mapa fatia↔`EGridTile` estão em `assets/js/wheel-codec.js`.
 - Deploy: repo `pandas-do-bambuzal` (GitHub Pages). Commits feitos no device; o push é manual.
+
+## 🏠 Home reorganizada (fix65)
+- [x] "Crie sua conta grátis" / progresso subiu pra logo depois do Acesso rápido (pedido do Kemay)
+- [x] Card do Winter Update compacto (resumo + chips)
+- [x] Eventos e notícias lado a lado no desktop
+- [x] Grade com todas as 24 ferramentas em 5 categorias (Caçar, Calculadoras, Personagem & mundo, Mercado & economia, Comunidade); hero "24 ferramentas"
+- [x] Função tpGo(id) abre a tela e chama o init certo
+- [x] Rodapé mostra o build real (TP_BUILD), tags "Novo" antigas removidas
+- [ ] Pedidos na fila: ferramentas Charms, Charm route e Perk shaping; página de apoio
