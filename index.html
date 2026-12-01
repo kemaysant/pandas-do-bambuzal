@@ -11895,7 +11895,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-11-30fix68';
+window.TP_BUILD = '2026-12-01fix69';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -19354,7 +19354,7 @@ function ewEnsureTcInput() {
   };
 
   let PENDING_CHAR=null;
-  function fnErr(m){ if(m==='char_not_found') return 'Personagem não encontrado no Tibia.'; if(m==='unauthorized') return 'Sessão expirada. Entre novamente.'; return 'Erro: '+m; }
+  function fnErr(m){ if(m==='char_not_found') return 'Personagem não encontrado no Tibia. Confira o nome exato (com espaços e acentos).'; if(m==='tibia_unavailable') return 'A API do Tibia (TibiaData) não respondeu agora. Tente de novo em alguns minutos.'; if(m==='unauthorized') return 'Sessão expirada. Entre novamente.'; return 'Erro: '+m; }
   async function callFn(action,name){
     const res=await tpAuthFetch(SB+'/functions/v1/character-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,name:name})});
     const data=await res.json().catch(()=>({}));
@@ -19396,7 +19396,7 @@ function ewEnsureTcInput() {
     try{
       const d=await callFn('verify',PENDING_CHAR);
       if(d.verified){ var _vn=PENDING_CHAR; set('✓ '+PENDING_CHAR+' verificado!','var(--bamboo)'); if(window.tpToast) tpToast(_vn+' verificado! ✓','success'); g('pf-verify-box').style.display='none'; g('pf-char-input').value=''; PENDING_CHAR=null; tpLoadChars(); }
-      else { set('Código não encontrado na descrição do char. Cole o token no Comment e tente de novo.','#f8746a'); if(window.tpToast) tpToast('Código não encontrado na descrição do char.','error'); }
+      else { set('Código ainda não aparece na descrição do char. Confira se colou o token no Comment e salvou no Tibia.com. O TibiaData pode levar alguns minutos pra atualizar, então tente de novo daqui a pouco.','#f8746a'); if(window.tpToast) tpToast('Código não encontrado na descrição do char.','error'); }
     }catch(e){ set(fnErr(e.message),'#f8746a'); }
   };
 

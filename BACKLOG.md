@@ -297,3 +297,8 @@ Auditoria de 30/09: RLS ligado nas 41 tabelas, políticas da `builds` corretas (
 
 ## 📐 Home: eventos e notícias alinhados (fix67)
 - [x] No desktop, Eventos e Notícias viram dois cards da mesma altura, com título na mesma linha; notícias em lista compacta (miniatura à esquerda, resumo em 2 linhas). Celular sem mudança.
+
+## 🐛 Bug "Não consigo add meu char, aparece Não encontrado" (Garmond Sharpeye, 27/11), build 2026-12-01fix69
+- Causa: a edge function `character-verify` responde `char_not_found` pra QUALQUER falha do TibiaData (fora do ar, 502, timeout), sem olhar o status. Em 27/11 o TibiaData estava instável, então todo char virava "não encontrado". O usuário conseguiu adicionar o Pepiter em 28/11.
+- [x] Site (fix69): mensagem nova pra `tibia_unavailable`, "não encontrado" pede pra conferir nome exato, e o "código não encontrado" avisa que o TibiaData demora alguns minutos pra atualizar.
+- [x] Edge function `character-verify` v2 publicada 01/12 com ok da Kemay: tenta TibiaData oficial e depois o worker; só diz "não encontrado" se a API responder 404; senão devolve `tibia_unavailable` (503). Também normaliza espaços duplos no nome.
