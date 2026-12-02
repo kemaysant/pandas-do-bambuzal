@@ -1,10 +1,20 @@
 # Tibia Panda — Produto · Status & Backlog
 
-_Atualizado: 2026-11-30_
+_Atualizado: 2026-12-02_
 
 Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade. Regra permanente: **dados reais, nunca inventados**. O produto cresceu além das builds: hoje tem bosses, eventos/agenda, hunt analyser, economia (Panda Coins)/store e conta social. Esta primeira parte é o **roadmap atual por área**; a parte detalhada de **Builds & Ferramentas** segue preservada mais abaixo.
 
 ---
+
+## 🎄 XP/Skill de Natal na home (build 2026-12-02fix71)
+- [x] Banner na home, acima de Eventos e Notícias: contagem até o início (23/12 às 06:00 de Brasília), depois "termina em" com barra de progresso; some sozinho no server save de 28/12. Botões para calculadora de EXP, exercise weapons e stamina. Datas do calendário de eventos do Tibia.com. Mockup aprovado pelo Mike (só o banner; faixa no topo e destaque no cartão de eventos ficaram de fora).
+- [ ] Quando o Tibia.com publicar a notícia do evento, preencher `TP_XMAS.bonus` com o multiplicador oficial (o calendário só diz "mais XP e skill").
+
+## 🏋️ Exercise e bosses (build 2026-12-02fix70)
+- [x] Preços das exercise weapons atualizados pro reajuste de 01/10/2026 (TibiaWiki, vale pra todas, inclusive Exercise Wraps): Lasting 12.500.000 gp, Durable 1.562.500 gp, Regular 434.028 gp. Store igual (720/90/25 TC). Conversão TC padrão foi de 13.889 pra 17.361 gp/TC (preço NPC ÷ TC).
+- [x] Miniaturas da calculadora de exercise: Shield mostrava espada e Fist Fighting mostrava clava. Agora mostram Exercise Shield / Exercise Wraps reais por tier (Lasting/Durable/Regular) via CDN wikia (`tpWikiImg`), com fallback pro ícone genérico do tier.
+- [x] Link "Loot completo & localização (TibiaWiki)" dos bosses: nomes da kill statistics vêm com conector em maiúscula (Arthom The Hunter, The Voice Of Ruin, Tzumrah The Dazzler) e a wiki diferencia maiúsculas. Novo `tpBossWikiTitle()` põe conectores (of, the, in, a...) em minúsculo; `TP_BOSS_WIKI_TITLE` guarda exceções. Nomes de exibição não mudaram (o sprite da Exevopan depende do nome com maiúscula).
+- [ ] Conferir no TibiaWiki BR se algum outro boss tem título diferente do nome do jogo (o BR bloqueou a checagem automática; a lista foi conferida no TibiaWiki em inglês, tudo ok).
 
 ## 📅 Agenda: editar/concluir/excluir (build 2026-11-30fix68)
 - [x] Botões de gestão no card da lista (dono ou moderador): Editar data e detalhes, Concluir, Excluir. Concluir também na página do evento.

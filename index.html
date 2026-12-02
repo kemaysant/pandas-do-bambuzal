@@ -2144,6 +2144,87 @@ body.light .tp-hm-two>.tpnw{background:var(--bg-2)}
 .tp-hm-two .tpnw-thumb img{max-width:100%;max-height:100%;object-fit:contain}
 .tp-hm-two .tpnw-it p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }</style>
+    <!-- fix71: destaque do XP/Skill Event de Natal (23/12 a 28/12/2026, server save 09:00 UTC = 06:00 de Brasília). Some sozinho no fim. -->
+    <style>
+.tp-xmas{--xm-a:#1f1a12;--xm-b:#2a1520;--xm-snow:rgba(255,255,255,.55);--xm-gold:#f2c94c;--xm-live:#5fc98a;position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--border-2);background:linear-gradient(135deg,var(--xm-a) 0%,var(--xm-b) 100%);padding:22px 22px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin:1rem 0 1.25rem}
+body.light .tp-xmas{--xm-a:#fff7e6;--xm-b:#fde8ec;--xm-snow:rgba(124,58,237,.18);--xm-gold:#9a6b00;--xm-live:#16884a}
+.tp-xmas[hidden]{display:none!important}
+.tp-xmas canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tp-xmas>*:not(canvas){position:relative}
+.tp-xmas .xm-tag{display:inline-flex;gap:6px;align-items:center;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:4px 10px;border-radius:999px;background:var(--bg-1);color:var(--xm-gold);border:1px solid var(--border-2)}
+.tp-xmas.live .xm-tag{color:var(--xm-live)}
+.tp-xmas .xm-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.tp-xmas.live .xm-dot{animation:tpXmPulse 1.6s infinite}
+@keyframes tpXmPulse{50%{opacity:.25}}
+.tp-xmas h2{font-size:clamp(1.35rem,3.2vw,1.9rem);margin:.55rem 0 .25rem;line-height:1.15;color:var(--ink)}
+.tp-xmas h2 span{color:var(--xm-gold)}
+.tp-xmas .xm-when{color:var(--ink-2);font-size:.92rem;margin:0}
+.tp-xmas .xm-when b{color:var(--ink)}
+.tp-xmas ul{list-style:none;padding:0;margin:.85rem 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.tp-xmas li{font-size:.78rem;padding:4px 10px;border-radius:8px;background:var(--bg-1);border:1px solid var(--border);color:var(--ink-2)}
+.tp-xmas .xm-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tp-xmas .xm-cta button{font:600 .84rem inherit;font-family:inherit;padding:8px 13px;border-radius:10px;border:1px solid var(--border-2);color:var(--ink);background:var(--bg-1);cursor:pointer}
+.tp-xmas .xm-cta button.pri{background:var(--bamboo);border-color:var(--bamboo);color:#fff}
+.tp-xmas .xm-cta button:focus-visible{outline:2px solid var(--bamboo-light);outline-offset:2px}
+.tp-xmas .xm-side{display:grid;gap:8px;justify-items:end}
+.tp-xmas .xm-st{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3)}
+.tp-xmas.live .xm-st{color:var(--xm-live)}
+.tp-xmas .xm-cd{display:flex;gap:6px;font-variant-numeric:tabular-nums}
+.tp-xmas .xm-cd div{background:var(--bg-0);border:1px solid var(--border-2);border-radius:10px;min-width:58px;text-align:center;padding:6px 4px}
+.tp-xmas .xm-cd b{display:block;font-size:1.5rem;font-weight:700;color:var(--ink)}
+.tp-xmas .xm-cd small{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tp-xmas .xm-bar{width:100%;min-width:200px;height:6px;border-radius:99px;background:var(--bg-2);overflow:hidden}
+.tp-xmas .xm-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--xm-live),var(--xm-gold))}
+.tp-xmas .xm-pct{font-size:.72rem;color:var(--muted)}
+.tp-xmas .xm-note{font-size:.72rem;color:var(--muted);margin:10px 0 0}
+@media (max-width:640px){.tp-xmas{grid-template-columns:minmax(0,1fr);padding:18px 16px}.tp-xmas .xm-side{justify-items:start}.tp-xmas .xm-bar{min-width:0}}
+@media (prefers-reduced-motion:reduce){.tp-xmas.live .xm-dot{animation:none}}
+    </style>
+    <div class="tp-xmas reveal" id="tp-xmas" hidden></div>
+    <script>
+(function(){
+  /* Datas do calendário de eventos do Tibia.com. Para trocar o texto quando sair a notícia com o multiplicador, edite TP_XMAS.bonus. */
+  window.TP_XMAS={start:Date.parse('2026-12-23T09:00:00Z'), end:Date.parse('2026-12-28T09:00:00Z'), bonus:''};
+  var stopSnow=null, lastMode='';
+  function parts(ms){ var m=Math.max(0,Math.floor(ms/60000)); return [Math.floor(m/1440),Math.floor(m%1440/60),m%60]; }
+  function cd(ms){ var p=parts(ms); return '<div class="xm-cd"><div><b>'+p[0]+'</b><small>dias</small></div><div><b>'+String(p[1]).padStart(2,'0')+'</b><small>horas</small></div><div><b>'+String(p[2]).padStart(2,'0')+'</b><small>min</small></div></div>'; }
+  function snow(cv){
+    try{
+      if(!cv||!cv.getContext||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return null;
+      var ctx=cv.getContext('2d'), fl=[], raf, col=getComputedStyle(cv.parentNode).getPropertyValue('--xm-snow').trim()||'rgba(255,255,255,.5)';
+      function size(){ var r=cv.getBoundingClientRect(); cv.width=r.width; cv.height=r.height; }
+      size(); for(var i=0;i<46;i++) fl.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.8+.6,v:Math.random()*.35+.15,w:Math.random()*6.28});
+      (function tick(){ if(!cv.width) size(); ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle=col;
+        fl.forEach(function(f){ f.y+=f.v; f.w+=.01; f.x+=Math.sin(f.w)*.25; if(f.y>cv.height){f.y=-4;f.x=Math.random()*cv.width;} ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.28); ctx.fill(); });
+        raf=requestAnimationFrame(tick); })();
+      window.addEventListener('resize',size);
+      return function(){ cancelAnimationFrame(raf); window.removeEventListener('resize',size); };
+    }catch(e){ return null; }
+  }
+  function render(){
+    var box=document.getElementById('tp-xmas'); if(!box) return;
+    var X=window.TP_XMAS, n=Date.now(), live=n>=X.start&&n<X.end;
+    if(n>=X.end){ box.hidden=true; box.innerHTML=''; if(stopSnow){stopSnow();stopSnow=null;} return; }
+    var pct=live?Math.round((n-X.start)/(X.end-X.start)*100):0;
+    var bonus=X.bonus?' <b>'+X.bonus+'</b>':'';
+    var mode=live?'live':'soon';
+    box.hidden=false; box.classList.toggle('live',live);
+    box.innerHTML='<canvas aria-hidden="true"></canvas>'+
+      '<div><span class="xm-tag"><span class="xm-dot"></span>'+(live?'Acontecendo agora':'Evento de Natal')+'</span>'+
+      '<h2>'+(live?'XP e Skill de Natal está <span>ativo</span>':'Vem aí o <span>XP e Skill</span> de Natal')+'</h2>'+
+      '<p class="xm-when">De <b>23/12 às 06:00</b> até <b>28/12 às 06:00</b> (horário de Brasília, no server save)'+bonus+'</p>'+
+      '<ul><li>Mais XP caçando</li><li>Mais skill no treino offline</li><li>Exercise weapons rendem mais</li></ul>'+
+      '<div class="xm-cta"><button type="button" class="pri" onclick="tpGo(\'expcalc\')">'+(live?'Calcular minha EXP':'Planejar com a calculadora de EXP')+'</button><button type="button" onclick="tpGo(\'exercisecalc\')">Exercise weapons</button><button type="button" onclick="tpGo(\'staminacalc\')">Stamina</button></div>'+
+      '<p class="xm-note">Fonte: calendário de eventos do Tibia.com.'+(X.bonus?'':' O valor exato do bônus entra aqui quando a notícia oficial sair.')+'</p></div>'+
+      '<div class="xm-side"><div class="xm-st">'+(live?'Termina em':'Começa em')+'</div>'+cd((live?X.end:X.start)-n)+
+      (live?'<div class="xm-bar" title="'+pct+'% do evento já passou"><i style="width:'+pct+'%"></i></div><div class="xm-pct">'+pct+'% do evento já passou</div>':'')+'</div>';
+    if(stopSnow) stopSnow(); stopSnow=snow(box.querySelector('canvas')); lastMode=mode;
+  }
+  window.tpXmasRender=render;
+  if(document.readyState!=='loading') render(); else document.addEventListener('DOMContentLoaded',render);
+  setInterval(render,60000);
+})();
+    </script>
     <div class="tp-hm-two">
     <!-- Eventos oficiais do Tibia (fix52) -->
     <div class="tpev reveal" id="tp-offev" style="display:none">
@@ -6661,7 +6742,7 @@ PlayerName (Leader)
           <div id="ew-breakdown-more" style="display:none;font-size:.7rem;color:var(--muted);margin-top:.5rem;text-align:center"></div>
         </details>
 
-        <p class="ew2-note">Preços do NPC e da Store (Summer Update 2024): Lasting 10kk / 720 TC, Durable 1,25kk / 90 TC, Regular 347.222 gp / 25 TC. Store convertida a 13.889 gp/TC. Loyalty aumenta os pontos acumulados, não a velocidade. Dummy de casa = +10%.</p>
+        <p class="ew2-note">Preços do NPC e da Store (reajuste de 01/10/2026, TibiaWiki): Lasting 12,5kk / 720 TC, Durable 1,5625kk / 90 TC, Regular 434.028 gp / 25 TC. Vale para todas as exercise weapons, inclusive Exercise Wraps. Store convertida a 17.361 gp/TC. Loyalty aumenta os pontos acumulados, não a velocidade. Dummy de casa = +10%.</p>
       </div>
     </div>
   </section>
@@ -11895,7 +11976,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-12-01fix69';
+window.TP_BUILD = '2026-12-02fix71';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -14557,7 +14638,7 @@ window.tpOpenBoss=async function(name){
     +'<div>'+(act||'<span class="tp-boss-empty">Sem dados de kill statistics.</span>')+'</div>';
   if(!c) html+='<div class="tp-boss-empty" style="margin-top:.8rem">N\u00e3o achei ficha detalhada deste boss na TibiaData (alguns bosses de evento n\u00e3o t\u00eam). Vida/loot podem faltar.</div>';
   html+='<div id="tp-boss-extra-slot"></div>';
-  var _wiki='https://www.tibiawiki.com.br/wiki/'+encodeURIComponent(name.replace(/ /g,'_'));
+  var _wiki=tpBossWikiUrl(name);
   html+='<div class="tp-boss-links"><a href="'+_wiki+'" target="_blank" rel="noopener">\uD83D\uDCD6 Loot completo & localiza\u00e7\u00e3o (TibiaWiki)</a><button onclick="event.stopPropagation();togglePin(\''+name.replace(/'/g,"\\'")+'\',this)" style="font-size:.78rem;font-weight:700;color:var(--gold-light,#e0c060);background:var(--gold-dim,#2a2000);border:1px solid var(--gold,#c9a840);border-radius:8px;padding:.45rem .7rem;cursor:pointer">\uD83D\uDCCC Fixar no tracker</button></div>';
   body.innerHTML=html;
   (function(bn){
@@ -14609,6 +14690,19 @@ function _bossBuild(){
     const chance=_bossChance(daysSince, _ivo);
     return {name:o.n, cat:o.c, key, killedToday:((act.today||0)>0||(live.day||0)>0), killedWeek:(live.week||0), today:(act.today||live.day||0), yday:(act.yday||0), daysSince, chance, iv:_ivo, pinned:pinnedBosses.includes(o.n)};
   });
+}
+// Link do TibiaWiki do boss. A wiki diferencia maiúsculas depois da 1ª letra, e alguns nomes
+// chegam da kill statistics com conectores em maiúscula ("Arthom The Hunter", "The Voice Of Ruin"),
+// o que abre página inexistente. Conectores no meio do nome vão em minúsculo, como no título da wiki.
+var TP_BOSS_WIKI_TITLE = {}; // exceções confirmadas na wiki: 'nome em minúsculo' → 'Título_Exato'
+function tpBossWikiTitle(name){
+  var raw=String(name||'').trim().replace(/\s+/g,' ');
+  if(TP_BOSS_WIKI_TITLE[raw.toLowerCase()]) return TP_BOSS_WIKI_TITLE[raw.toLowerCase()];
+  var conn={of:1,the:1,a:1,an:1,and:1,'in':1,to:1,from:1,on:1,'with':1,'for':1,at:1};
+  return raw.split(' ').map(function(w,i){ var lw=w.toLowerCase(); return (i>0&&conn[lw])?lw:(w.charAt(0).toUpperCase()+w.slice(1)); }).join('_');
+}
+function tpBossWikiUrl(name){
+  return 'https://www.tibiawiki.com.br/wiki/'+encodeURIComponent(tpBossWikiTitle(name)).replace(/%2F/g,'/').replace(/'/g,'%27');
 }
 // fallback de imagem de boss: exevopan (primário) → tibiawiki → emoji
 function _bossImgFallback(name){
@@ -17450,14 +17544,14 @@ function totalRawPts(voc, sk, from, pctFrom, to) {
 }
 
 /* ════════════════════════════════════════
-   PREÇOS (Summer Update 2024)
+   PREÇOS (reajuste de 01/10/2026 — TibiaWiki: Lasting/Durable/Exercise Wraps e demais exercise weapons)
 ════════════════════════════════════════ */
 const WEAPONS = [
-  {name:'Lasting', charges:14400, gpNpc:10000000, tc:720},
-  {name:'Durable', charges:1800,  gpNpc:1250000,  tc:90},
-  {name:'Regular', charges:500,   gpNpc:347222,   tc:25},
+  {name:'Lasting', charges:14400, gpNpc:12500000, tc:720},
+  {name:'Durable', charges:1800,  gpNpc:1562500,  tc:90},
+  {name:'Regular', charges:500,   gpNpc:434028,   tc:25},
 ];
-const TC_BREAKEVEN = 13889; // gp/TC acima → NPC mais barato
+const TC_BREAKEVEN = 17361; // gp/TC acima → NPC mais barato
 
 /* ════════════════════════════════════════
    HELPERS UI
@@ -17561,7 +17655,7 @@ window.ewCalc = function() {
   const costTc = counts.reduce((t, c, i) => t + c * WEAPONS[i].tc, 0);
   // Custo em gp se comprar com TC ao preço de equilíbrio
   // Usuário pode ajustar o TC price
-  const tcPrice = parseInt(document.getElementById('ew-tcprice')?document.getElementById('ew-tcprice').value:13889)||13889;
+  const tcPrice = parseInt(document.getElementById('ew-tcprice')?document.getElementById('ew-tcprice').value:17361)||17361;
   const costTcGp = costTc * tcPrice;
   const npcIsBetter = costGp <= costTcGp;
 
@@ -17658,16 +17752,34 @@ function ewSkillSprite(){
   if(s==="ml")    return v==="druid" ? EW_SKILL_SPRITES.rod : EW_SKILL_SPRITES.wand;
   if(s==="dist")  return EW_SKILL_SPRITES.bow;
   if(s==="melee") return EW_SKILL_SPRITES.sword;
-  if(s==="fist")  return EW_SKILL_SPRITES.club;
-  if(s==="shield")return EW_SKILL_SPRITES.sword;
   return EW_SKILL_SPRITES.wand;
 }
+// Shield e Fist Fighting usam itens próprios (Exercise Shield / Exercise Wraps), sem sprite inline:
+// imagem real da wiki (CDN wikia via tpWikiImg) por tier, com fallback para o ícone genérico do tier.
+var EW_WIKI_ITEM = { shield:'Exercise Shield', fist:'Exercise Wraps' };
+var EW_TIER_PREFIX = { lasting:'Lasting ', durable:'Durable ', regular:'' };
+window.ewWeaponImgErr = function(img){
+  img.onerror = null;
+  img.src = EW_TIER_SPRITES[img.getAttribute('data-tier')] || EW_TIER_SPRITES.regular;
+};
 
 window.ewUpdateWeaponImg = function() {
-  var src = ewSkillSprite();
+  var sk = (typeof EW!=="undefined"&&EW.sk)||"ml";
+  var wikiBase = EW_WIKI_ITEM[sk];
+  var src = wikiBase ? null : ewSkillSprite();
   ['lasting','durable','regular'].forEach(function(t){
     var el = document.getElementById('ew-weapon-img-' + t);
-    if (el) el.src = src;
+    if (!el) return;
+    el.setAttribute('data-tier', t);
+    if (wikiBase) {
+      var u = window.tpWikiImg ? tpWikiImg(EW_TIER_PREFIX[t] + wikiBase) : '';
+      el.onerror = function(){ ewWeaponImgErr(this); };
+      el.src = u || EW_TIER_SPRITES[t];
+      el.alt = EW_TIER_PREFIX[t] + wikiBase;
+    } else {
+      el.onerror = null;
+      el.src = src;
+    }
   });
 };
 
@@ -17777,7 +17889,7 @@ window.addEventListener('hashchange', function(){ if(/^#ew=/.test(location.hash)
 // TC price input (cria se não existir)
 function ewEnsureTcInput() {
   if (document.getElementById('ew-tcprice')) return;
-  // Sem campo TC visível — usa padrão 13889
+  // Sem campo TC visível — usa padrão 17361
 }
 
 })();
