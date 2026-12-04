@@ -1,129 +1,90 @@
-// wheel-codec.js — Tibia Panda ↔ Tibia "Wheel of Destiny" code codec (wrapper)
+// wheel-codec.js — Tibia Panda ↔ código oficial da Roda do Destino (Wheel of Destiny)
 //
-// Uses the self-contained compiled codec (wheel-codec-core.js, the real
-// tibiatrade/game WASM module) behind a clean JS API:
-//   importarDoTibia(code)      -> { voc, wheelPts, spent }   (decode a game code)
-//   copiarProJogo(wheelPts,voc)-> { code, spent, wanted, complete }  (encode)
+// Formato pós-Winter Update 2026 (30/11/2026), conferido com o planner oficial do Tibia.com
+// (tibia.com/community/?subtopic=wheelofdestinyplanner):
+//   <letra da vocação K/P/S/D/M><versão 0|1><base64url sem "=" de deflate-raw(bytes)>
+//   bytes[0..35]  = pontos de cada fatia, na ordem EGridTile do jogo
+//   bytes[36..]   = gemas encaixadas (v1: 8 vessels × 3 bytes; v0: 4 vessels × 3 bytes), 255 = vazio
+// Versão 1 = roda nova (8 Gem Vessels). Versão 0 = código antigo (antes do Winter Update 2026):
+// lido normalmente, mas a disposição das fatias mudou, então o import avisa.
+// Não depende mais do módulo WASM (wheel-codec-core.js); usa só deflate-raw nativo do navegador.
 //
-// wheelPts is keyed by Tibia Panda's own slot index `i` (0..35, as in TP_WHEEL).
-// The mapping to the WASM's EGridTile ids below was verified as an exact
-// adjacency-graph isomorphism against TP_WHEEL's `par` topology (all 48 edges).
+// wheelPts é indexado pelo índice de fatia do Tibia Panda `i` (0..35, igual ao TP_WHEEL).
+// O mapa fatia Panda -> EGridTile foi validado como isomorfismo de grafo (48 arestas) e
+// conferido com o planner oficial (código K1… com 317 pts decodificado igual).
 
-import createModule from './wheel-codec-core.js';
-
-// Panda slot index i (0..35)  ->  WASM EGridTile value (0..35)
+// Panda slot index i (0..35)  ->  EGridTile value (0..35)
 const I2V = {0:21,1:20,2:14,3:15,4:22,5:27,6:26,7:19,8:13,9:8,10:9,11:16,12:23,13:28,14:33,15:32,16:25,17:18,18:12,19:7,20:2,21:3,22:10,23:17,24:29,25:34,26:31,27:24,28:6,29:1,30:4,31:11,32:35,33:30,34:0,35:5};
 const V2I = {}; for (const i in I2V) V2I[I2V[i]] = +i;
 
-// WASM EGridTile value -> enum member name (embind)
-const TILE_NAME = {0:"QTL8",1:"QTL7",2:"QTL6",3:"QTR6",4:"QTR7",5:"QTR8",6:"QTL5",7:"QTL4",8:"QTL3",9:"QTR3",10:"QTR4",11:"QTR5",12:"QTL2",13:"QTL1",14:"QTL0",15:"QTR0",16:"QTR1",17:"QTR2",18:"QBL2",19:"QBL1",20:"QBL0",21:"QBR0",22:"QBR1",23:"QBR2",24:"QBL5",25:"QBL4",26:"QBL3",27:"QBR3",28:"QBR4",29:"QBR5",30:"QBL8",31:"QBL7",32:"QBL6",33:"QBR6",34:"QBR7",35:"QBR8"};
-
 const VOC_BY_PREFIX = { K:'knight', P:'paladin', S:'sorcerer', D:'druid', M:'monk' };
-const EVOC_NAME = { knight:'Knight', paladin:'Paladin', sorcerer:'Sorcerer', druid:'Druid', monk:'Monk' };
-const VOC_BY_ENUM = ['knight','paladin','sorcerer','druid','monk']; // EVocation order
+const PREFIX_BY_VOC = { knight:'K', paladin:'P', sorcerer:'S', druid:'D', monk:'M' };
+const CUR_VERSION = '1';
+const GEM_BYTES = { '0': 12, '1': 24 };
 
-let _modPromise = null;
-function _mod() { if (!_modPromise) _modPromise = createModule(); return _modPromise; }
+function _b64urlToBytes(s) {
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s); const out = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) out[k] = bin.charCodeAt(k);
+  return out;
+}
+function _bytesToB64url(bytes) {
+  let bin = ''; for (let k = 0; k < bytes.length; k++) bin += String.fromCharCode(bytes[k]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function _pipe(bytes, stream) {
+  const buf = await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function _needStreams() {
+  if (typeof DecompressionStream === 'undefined' || typeof CompressionStream === 'undefined')
+    throw new Error('Navegador sem suporte a compressão (atualize o navegador).');
+}
 
-/** Decode a game wheel code -> { voc, wheelPts:{i:pts}, spent }. wheelPts in Panda index space. */
+/** Lê um código do jogo -> { voc, wheelPts:{i:pts}, spent, version, legacy }. */
 export async function importarDoTibia(code) {
   code = String(code || '').trim();
+  const m = code.match(/[?&]code=([^&#\s]+)/); if (m) code = decodeURIComponent(m[1]); // aceita link do planner
   if (!code) throw new Error('Código vazio.');
-  const Mod = await _mod();
-  const prefix = code[0].toUpperCase();
-  const vocHint = VOC_BY_PREFIX[prefix];
-  if (!vocHint) throw new Error('Código de roda inválido (vocação não reconhecida: "' + prefix + '").');
-  const P = new Mod.SkillwheelPlanner(Mod.EVocation[EVOC_NAME[vocHint]]);
-  try {
-    P.updateByCode(code); // sets vocation + points from the code itself
-    const sp = P.getSkillParameters();
-    const wheelPts = {};
-    for (let k = 0; k < 36; k++) {
-      const s = sp.get(k);
-      const v = (s.id.value ?? s.id);
-      const pts = s.currentSkillPoints;
-      if (pts > 0) wheelPts[V2I[v]] = pts;
-    }
-    const spent = P.getSpentSkillPoints();
-    const vEnum = (P.getVocation && (P.getVocation().value ?? P.getVocation()));
-    const voc = VOC_BY_ENUM[vEnum] ?? vocHint;
-    return { voc, wheelPts, spent };
-  } finally { if (P.delete) P.delete(); }
+  const voc = VOC_BY_PREFIX[code[0].toUpperCase()];
+  if (!voc) throw new Error('Código de roda inválido (vocação não reconhecida: "' + code[0] + '").');
+  const ver = code[1];
+  if (!(ver in GEM_BYTES)) throw new Error('Versão de código desconhecida ("' + ver + '").');
+  _needStreams();
+  let raw;
+  try { raw = await _pipe(_b64urlToBytes(code.slice(2)), new DecompressionStream('deflate-raw')); }
+  catch (e) { throw new Error('Código corrompido (não consegui descompactar).'); }
+  if (raw.length < 36) throw new Error('Código incompleto.');
+  const wheelPts = {}; let spent = 0;
+  for (let v = 0; v < 36; v++) {
+    const p = raw[v]; if (p > 0 && p !== 255) { wheelPts[V2I[v]] = p; spent += p; }
+  }
+  return { voc, wheelPts, spent, version: +ver, legacy: ver !== CUR_VERSION };
 }
 
-/** Encode Panda wheelPts -> { code, spent, wanted, complete }. Points-only (no mods/gems). */
+/** Gera o código do jogo (versão atual) -> { code, spent, wanted, complete }. */
 export async function copiarProJogo(wheelPts, voc) {
   voc = String(voc || '').toLowerCase();
-  if (!EVOC_NAME[voc]) throw new Error('Vocação inválida: "' + voc + '".');
-  const Mod = await _mod();
-  const P = new Mod.SkillwheelPlanner(Mod.EVocation[EVOC_NAME[voc]]);
-  try {
-    const target = {}; let wanted = 0;
-    for (const i in (wheelPts || {})) {
-      const v = I2V[+i]; if (v === undefined) continue;
-      const p = +wheelPts[i] || 0; if (p > 0) { target[v] = p; wanted += p; }
-    }
-    const curOf = (v) => P.getSkillParameters().get(v).currentSkillPoints;
-    // Fixpoint fill: the wheel unlocks from the centre outward; repeat sweeps
-    // until no tile can take more (respects the game's neighbour-unlock rule).
-    let changed = true, guard = 0;
-    while (changed && guard < 200) {
-      changed = false; guard++;
-      for (const v in target) {
-        const vv = +v;
-        const need = target[v] - curOf(vv);
-        if (need > 0) {
-          const before = curOf(vv);
-          P.addToSkill(Mod.EGridTile[TILE_NAME[vv]], need);
-          if (curOf(vv) > before) changed = true;
-        }
-      }
-    }
-    const spent = P.getSpentSkillPoints();
-    const code = P.getCode();
-    return { code, spent, wanted, complete: spent === wanted };
-  } finally { if (P.delete) P.delete(); }
+  const pre = PREFIX_BY_VOC[voc]; if (!pre) throw new Error('Vocação inválida.');
+  _needStreams();
+  const bytes = new Uint8Array(36 + GEM_BYTES[CUR_VERSION]);
+  bytes.fill(255, 36);
+  let spent = 0;
+  for (const i in (wheelPts || {})) {
+    const v = I2V[+i]; if (v === undefined) continue;
+    const p = Math.max(0, Math.min(200, Math.round(+wheelPts[i] || 0)));
+    bytes[v] = p; spent += p;
+  }
+  const comp = await _pipe(bytes, new CompressionStream('deflate-raw'));
+  return { code: pre + CUR_VERSION + _bytesToB64url(comp), spent, wanted: spent, complete: true };
 }
 
-// corner.id (WASM) -> Panda domain index
-const CORNER_ID_TO_DOM = { 0: 2, 1: 3, 2: 1, 3: 0 };
-
-/**
- * Nível de vessel por domínio Panda (0=nenhum, 1=lesser, 2=regular, 3=greater),
- * calculado pelo codec real do jogo — depende da FORMA da alocação, não só do total.
- * Retorna { 0:vl, 1:vl, 2:vl, 3:vl }.
- */
-export async function vesselLevels(wheelPts, voc) {
-  voc = String(voc || '').toLowerCase();
-  const Mod = await _mod();
-  const P = new Mod.SkillwheelPlanner(Mod.EVocation[EVOC_NAME[voc] || 'Sorcerer']);
-  try {
-    const target = {};
-    for (const i in (wheelPts || {})) { const v = I2V[+i]; if (v === undefined) continue; const p = +wheelPts[i] || 0; if (p > 0) target[v] = p; }
-    const curOf = (v) => { const sp = P.getSkillParameters(); const x = sp.get(v).currentSkillPoints; if (sp.delete) sp.delete(); return x; };
-    let changed = true, guard = 0;
-    while (changed && guard < 200) {
-      changed = false; guard++;
-      for (const v in target) { const vv = +v; const need = target[v] - curOf(vv); if (need > 0) { const b = curOf(vv); P.addToSkill(Mod.EGridTile[TILE_NAME[vv]], need); if (curOf(vv) > b) changed = true; } }
-    }
-    const out = { 0: 0, 1: 0, 2: 0, 3: 0 };
-    const cp = P.getCornerParameters();
-    for (let k = 0; k < cp.size(); k++) {
-      const c = cp.get(k);
-      const id = (c.id && c.id.value !== undefined) ? c.id.value : c.id;
-      const dom = CORNER_ID_TO_DOM[id];
-      if (dom !== undefined) out[dom] = c.vesselLevel;
-    }
-    if (cp.delete) cp.delete();
-    return out;
-  } finally { if (P.delete) P.delete(); }
-}
-
-/** Warm up the WASM module (optional; call on editor open to avoid first-use latency). */
-export function ready() { return _mod().then(() => true); }
+/** Pré-carrega (compatibilidade com a API antiga; não há mais WASM). */
+export function ready() { return Promise.resolve(true); }
 
 if (typeof window !== 'undefined') {
-  window.TibiaWheelCodec = { importarDoTibia, copiarProJogo, vesselLevels, ready };
+  window.TibiaWheelCodec = { importarDoTibia, copiarProJogo, ready };
 }
 
-export default { importarDoTibia, copiarProJogo, vesselLevels, ready };
+export default { importarDoTibia, copiarProJogo, ready };

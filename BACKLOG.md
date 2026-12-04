@@ -1,10 +1,33 @@
 # Tibia Panda — Produto · Status & Backlog
 
-_Atualizado: 2026-12-02_
+_Atualizado: 2026-12-04_
 
 Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade. Regra permanente: **dados reais, nunca inventados**. O produto cresceu além das builds: hoje tem bosses, eventos/agenda, hunt analyser, economia (Panda Coins)/store e conta social. Esta primeira parte é o **roadmap atual por área**; a parte detalhada de **Builds & Ferramentas** segue preservada mais abaixo.
 
 ---
+
+## 🧮 Calculadora de dano com a roda nova (04/12)
+Pedido da Kemay: a calculadora de dano estava com a roda antiga. Mesmos dados do planner oficial do Tibia.com usados no fix72.
+- [x] `calculadora-dano.html`: fatias das 5 vocações no layout novo (Gem Vessel, Revelation Mastery, augments nas posições oficiais).
+- [x] Dano & Cura da roda: revelação + **1 por fatia Gem Vessel completa** (antes era +1/+2 por domínio com gema). Conferido: o código da Kemay dá +7 como no planner oficial.
+- [x] Fatia Revelation Mastery completa soma +125 no domínio, e o mod supremo Revelation Mastery soma +225; os dois contam pro estágio (inclusive Twin Bursts, beam stage e tier elemental).
+- [x] Gemas: 4 gemas greater (mod supremo), liberadas com 3, 5, 7 e 8 fatias Gem Vessel completas. Mods supremos com os valores Grade IV oficiais. "Crit Extra Dmg geral" de EK/RP/ED/Monk agora entra no cálculo (antes o escopo não batia).
+- [x] Site novo (/calcular/dano) usa esta mesma calculadora via /classico, então atualiza junto depois do push e do próximo restart do serviço na VPS (o /classico é clonado do GitHub quando o container sobe).
+- [ ] Testar no site publicado e no site novo depois do push.
+- [ ] Gemas lesser/regular e mods básicos não entram no dano (só cura/defesa).
+
+## 🎡 Roda do Destino pós-Winter Update 2026 (build 2026-12-03fix72)
+Pedido da Kemay: "roda de habilidades do tibia foi atualizada e nossas builds não". Fonte: planner oficial do Tibia.com (Wheel of Destiny Planner) e notícia oficial do Winter Update.
+- [x] Fatias novas: **Gem Vessel** (cheia: +1 Dano & Cura e libera 1 vessel) e **Revelation Mastery** (cheia: +125 pontos pro revelation do domínio). Vessel Resonance e afinidade de domínio saíram. Nomes e ícones das fatias atualizados por vocação.
+- [x] Gem Atelier com **8 vessels** liberados na ordem lesser, regular, greater, lesser, greater, regular, greater, greater. Qualquer gema da qualidade certa vai em qualquer vessel. Gemas salvas no formato antigo (por domínio) migram sozinhas pro primeiro vessel livre.
+- [x] Mods supremos (Grade IV) refeitos com os valores do planner oficial, incluindo o mod Revelation Mastery (+225). Onde a notícia e o planner divergem (ex.: Divine Barrage), vale o planner.
+- [x] Druid: nomes dos domínios 1 e 3 estavam trocados.
+- [x] Código do jogo: `assets/js/wheel-codec.js` reescrito em JS puro (sem WASM). Lê códigos novos (versão 1) e antigos (versão 0) e aceita link do planner. Testado ida e volta com o planner oficial (código da Kemay = 317 pts). O `wheel-codec-core.js` não é mais usado.
+- [x] Builds salvas antes do update mostram aviso de "roda montada antes do Winter Update", na página e no editor (`wheelVer` gravado na build).
+- [ ] Testar no site publicado com cache-buster depois do push (editor, página de build, importar/copiar código).
+- [ ] "Copiar pro jogo" ainda não leva as gemas no código (só os pontos).
+- [ ] Ícones de Gem Vessel/Revelation Mastery vêm da sprite do static.tibia.com (hotlink funciona; há fallback ◆/★).
+- [ ] Editor no celular: a roda e os botões da fatia estouram a largura em 390px (já acontecia antes desta build).
 
 ## 🎄 XP/Skill de Natal na home (build 2026-12-02fix71)
 - [x] Banner na home, acima de Eventos e Notícias: contagem até o início (23/12 às 06:00 de Brasília), depois "termina em" com barra de progresso; some sozinho no server save de 28/12. Botões para calculadora de EXP, exercise weapons e stamina. Datas do calendário de eventos do Tibia.com. Mockup aprovado pelo Mike (só o banner; faixa no topo e destaque no cartão de eventos ficaram de fora).
