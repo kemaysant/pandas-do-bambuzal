@@ -14,7 +14,7 @@ Pedido da Kemay: a calculadora de dano estava com a roda antiga. Mesmos dados do
 - [x] Gemas: 4 gemas greater (mod supremo), liberadas com 3, 5, 7 e 8 fatias Gem Vessel completas. Mods supremos com os valores Grade IV oficiais. "Crit Extra Dmg geral" de EK/RP/ED/Monk agora entra no cálculo (antes o escopo não batia).
 - [x] Site novo (/calcular/dano) usa esta mesma calculadora via /classico, então atualiza junto depois do push e do próximo restart do serviço na VPS (o /classico é clonado do GitHub quando o container sobe).
 - [ ] Testar no site publicado e no site novo depois do push.
-- [ ] Gemas lesser/regular e mods básicos não entram no dano (só cura/defesa).
+- [x] Bug da Kemay (04/12): os vessels lesser/regular abertos não deixavam encaixar gema. Agora os 8 vessels aceitam gema conforme liberam: mod básico 1 (lesser), mods básicos 1 e 2 (regular) e mods básicos + supremo (greater). Mods básicos são defensivos e não mudam o dano.
 
 ## 🎡 Roda do Destino pós-Winter Update 2026 (build 2026-12-03fix72)
 Pedido da Kemay: "roda de habilidades do tibia foi atualizada e nossas builds não". Fonte: planner oficial do Tibia.com (Wheel of Destiny Planner) e notícia oficial do Winter Update.
