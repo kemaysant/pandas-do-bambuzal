@@ -3806,13 +3806,13 @@ body.light .tp-xmas{--xm-a:#fff7e6;--xm-b:#fde8ec;--xm-snow:rgba(124,58,237,.18)
     host.innerHTML='<div class="adm-note">Carregando…</div>';
     Promise.all([
       _af(_sb()+'/rest/v1/builds?status=eq.pending&select=id,name,vocation,author_name,created_at&order=created_at.desc&limit=100',{headers:_ah()}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}),
-      _af(_sb()+'/rest/v1/house_photos?status=eq.pending&select=id,house_name,character,world,created_at&order=created_at.asc&limit=100',{headers:_ah()}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+      _af(_sb()+'/rest/v1/house_photos?status=eq.pending&select=id,house_name,floor,character,world,created_at&order=created_at.asc&limit=100',{headers:_ah()}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
     ]).then(function(res){
       var builds=Array.isArray(res[0])?res[0]:[], photos=Array.isArray(res[1])?res[1]:[];
       var h='<div class="adm-sec-h">⚔️ Builds pendentes ('+builds.length+')</div>';
       h+= builds.length ? builds.map(function(b){ return '<div class="adm-appr" id="apb-'+b.id+'"><div class="ai"><b>'+esc(b.name||'—')+'</b> <span class="adm-note">'+esc(b.vocation||'')+' · por '+esc(b.author_name||'—')+'</span></div><div class="aa"><button class="adm-save" onclick="tpAdminBuildAct(\''+b.id+'\',\'approved\')">✓ Aprovar</button><button class="adm-del" onclick="tpAdminBuildAct(\''+b.id+'\',\'hidden\')">Recusar</button></div></div>'; }).join('') : '<div class="adm-note">Nenhuma build pendente. ✨</div>';
       h+='<div class="adm-sec-h" style="margin-top:1.2rem">📸 Fotos de house pendentes ('+photos.length+')</div>';
-      h+= photos.length ? photos.map(function(p){ return '<div class="adm-appr" id="aph-'+p.id+'"><div class="ai"><b>'+esc(p.house_name||'—')+'</b> <span class="adm-note">'+esc(p.character||'')+(p.world?' · '+esc(p.world):'')+'</span></div><div class="aa"><button class="adm-save" onclick="tpAdminPhotoAct(\''+p.id+'\',\'approved\')">✓ Aprovar</button><button class="adm-del" onclick="tpAdminPhotoAct(\''+p.id+'\',\'rejected\')">Recusar</button></div></div>'; }).join('') : '<div class="adm-note">Nenhuma foto pendente. ✨</div>';
+      h+= photos.length ? photos.map(function(p){ return '<div class="adm-appr" id="aph-'+p.id+'"><div class="ai"><b>'+esc(p.house_name||'—')+(p.floor?' · Andar '+p.floor:'')+'</b> <span class="adm-note">'+esc(p.character||'')+(p.world?' · '+esc(p.world):'')+'</span></div><div class="aa"><button class="adm-save" onclick="tpAdminPhotoAct(\''+p.id+'\',\'approved\')">✓ Aprovar</button><button class="adm-del" onclick="tpAdminPhotoAct(\''+p.id+'\',\'rejected\')">Recusar</button></div></div>'; }).join('') : '<div class="adm-note">Nenhuma foto pendente. ✨</div>';
       host.innerHTML=h;
     });
   };
@@ -12001,7 +12001,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-12-03fix72';
+window.TP_BUILD = '2026-12-06fix73';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -22218,7 +22218,7 @@ window.tpLoadJornada=async function(){
   function modRow(p){
     var img=SBURL()+'/storage/v1/object/public/house-photos/'+p.image_path;
     return '<div class="hs-mq-row" id="mq-'+p.id+'"><img loading="lazy" decoding="async" src="'+esc(img)+'" onclick="tpHouseLightbox(this.src)" alt="">'
-      +'<div class="hs-mq-info"><div class="h">'+esc(p.house_name)+'</div><div class="m">'+esc(p.character)+(p.level?' · Lvl '+p.level:'')+' · '+esc(p.world)+(p.town?' · '+esc(p.town):'')+'</div>'+(p.titles?'<div class="m" style="color:var(--bamboo-light)">'+esc(p.titles)+'</div>':'')+(p.comment?'<div class="m">"'+esc(p.comment)+'"</div>':'')+'</div>'
+      +'<div class="hs-mq-info"><div class="h">'+esc(p.house_name)+(p.floor?' · Andar '+p.floor:'')+'</div><div class="m">'+esc(p.character)+(p.level?' · Lvl '+p.level:'')+' · '+esc(p.world)+(p.town?' · '+esc(p.town):'')+'</div>'+(p.titles?'<div class="m" style="color:var(--bamboo-light)">'+esc(p.titles)+'</div>':'')+(p.comment?'<div class="m">"'+esc(p.comment)+'"</div>':'')+'</div>'
       +'<div class="hs-mq-actions"><button class="hs-approve" onclick="tpHouseModAct(\''+p.id+'\',\'approved\')">✓ Aprovar</button><button class="hs-reject" onclick="tpHouseModAct(\''+p.id+'\',\'rejected\')">Recusar</button></div></div>';
   }
   window.tpHouseModQueue=function(){
