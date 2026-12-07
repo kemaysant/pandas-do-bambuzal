@@ -7081,7 +7081,7 @@ PlayerName (Leader)
       #builds .bld-cardcta{margin-top:.1rem;font-size:.76rem;font-weight:700;color:var(--bamboo-light);display:flex;align-items:center;gap:.3rem}
       #builds .bld-empty{color:var(--ink-3);padding:2rem 0;text-align:center}
       /* detail */
-      #builds #bld-detail{display:none}
+      #builds .bd-video{position:relative;aspect-ratio:16/9;width:100%;margin-top:.9rem;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--border)}#builds .bd-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#builds .bd-vcred{font-size:.75rem;color:var(--ink-3,var(--ink-2));margin-top:.35rem}#builds #bld-detail{display:none}
       #builds.detail #bld-list{display:none}
       #builds.detail #bld-detail{display:block}
       #builds .bd-back{font:inherit;cursor:pointer;background:var(--bg-2);border:1px solid var(--border);color:var(--ink-2);border-radius:9px;font-size:.82rem;font-weight:700;padding:.5rem .9rem;display:inline-flex;align-items:center;gap:.4rem;transition:var(--transition-color)}
@@ -7844,7 +7844,8 @@ PlayerName (Leader)
         var gc=(guide.chips&&guide.chips.length)?('<div class="bd-gchips">'+guide.chips.map(function(c){return '<span class="bd-gchip">'+esc(c)+'</span>';}).join('')+'</div>'):'';
         gHeroSum=(guide.summary?'<div class="bd-herosum">'+gmd(guide.summary)+'</div>':'')+gc;
         var gsteps=(guide.rotation&&guide.rotation.length)?('<ol class="bd-rsteps">'+guide.rotation.map(function(s){return '<li>'+gmd(s)+'</li>';}).join('')+'</ol>'):'';
-        if(rot||gsteps){ gRotSec='<div class="bd-sect bd-gsect"><h4>⚔️ Rotação</h4>'+(rot?'<div class="bd-rot">'+rot+'</div>':'')+gsteps+'</div>'; rotGrid=''; }
+        var gvid='';if(guide.video){var vu=String(guide.video),vm=vu.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);if(vm){var vt=vu.match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)s?/),vs=vt?((+vt[1]||0)*3600+(+vt[2]||0)*60+(+vt[3]||0)):0;gvid='<div class="bd-video"><iframe src="https://www.youtube-nocookie.com/embed/'+vm[1]+(vs?'?start='+vs:'')+'" title="'+esc(guide.videoTitle||'Vídeo da rotação')+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'+(guide.videoCredit?'<div class="bd-vcred">🎬 Vídeo: '+esc(guide.videoCredit)+'</div>':'');}}
+        if(rot||gsteps||gvid){ gRotSec='<div class="bd-sect bd-gsect"><h4>⚔️ Rotação</h4>'+(rot?'<div class="bd-rot">'+rot+'</div>':'')+gsteps+gvid+'</div>'; rotGrid=''; }
         var gmode=(guide.style?'<div class="bd-gmode"><h3>'+esc(guide.styleTitle||'Como jogar')+'</h3><p>'+gmd(guide.style)+'</p></div>':'');
         var gprio=(guide.priorities&&guide.priorities.length)?('<ol class="bd-prio">'+guide.priorities.map(function(p){return '<li>'+gmd(p)+'</li>';}).join('')+'</ol>'):'';
         if(gmode||gprio) gPrioSec='<div class="bd-sect bd-gsect"><h4>🎯 Prioridades &amp; o porquê</h4>'+gmode+gprio+'</div>';
@@ -12001,7 +12002,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-12-06fix73';
+window.TP_BUILD = '2026-12-07video74';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
