@@ -12002,7 +12002,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-12-07video74';
+window.TP_BUILD = '2026-12-08pfbusca75';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -16354,6 +16354,23 @@ function pfAutoRefresh() {
   }, 350);
 }
 
+// fix75: acha o char na lista de online do mundo (cache do último carregamento
+// ou busca nova) e nos membros da guild Pandas. Devolve {name, level, vocation}.
+async function pfFindCharFallback(name) {
+  const key = (name || '').trim().toLowerCase();
+  if (!key) return null;
+  const w = (typeof CONFIG!=='undefined' && CONFIG.world) ? CONFIG.world : PF_WORLD;
+  let online = (window.__pfOnline && window.__pfOnline.world === w) ? window.__pfOnline.players : null;
+  if (!online) {
+    try { const wr = await tibiaFetch('/v4/world/' + encodeURIComponent(w)); online = wr?.world?.online_players || []; } catch(_e) { online = []; }
+  }
+  let hit = online.find(p => (p.name || '').toLowerCase() === key);
+  if (!hit) {
+    try { const gr = await tibiaFetch('/v4/guild/' + encodeURIComponent(PF_GUILD)); hit = (gr?.guild?.members || []).find(m => (m.name || '').toLowerCase() === key); } catch(_e) {}
+  }
+  return hit ? { name: hit.name, level: hit.level || 0, vocation: hit.vocation || '' } : null;
+}
+
 async function pfSearchChar() {
   const name   = (document.getElementById('ptf-char-input').value || '').trim();
   const resEl  = document.getElementById('pf-char-result');
@@ -16364,14 +16381,28 @@ async function pfSearchChar() {
   errEl.style.display  = 'none';
   loadEl.style.display = 'flex';
   try {
-    const data = await tibiaFetch('/v4/character/' + encodeURIComponent(name));
-    const c = data?.character?.character;
-    if (!c) throw new Error('Personagem não encontrado');
+    let c = null, viaLista = false;
+    try {
+      const data = await tibiaFetch('/v4/character/' + encodeURIComponent(name));
+      c = data?.character?.character || null;
+      if (!c) throw Object.assign(new Error('Personagem não encontrado'), { notFound: true });
+    } catch (e1) {
+      // fix75: a rota /v4/character da TibiaData às vezes cai (502 para qualquer
+      // nome) enquanto /world e /guild seguem no ar. Procura o nome na lista de
+      // online do mundo e nos membros da guild antes de desistir.
+      c = await pfFindCharFallback(name);
+      if (!c) {
+        if (e1 && e1.notFound) throw e1;
+        const w = (typeof CONFIG!=='undefined' && CONFIG.world) ? CONFIG.world : PF_WORLD;
+        throw new Error('A busca de personagem da TibiaData está fora do ar agora e "' + name + '" não está online em ' + w + '. Ajuste a faixa de level abaixo à mão ou tente de novo em alguns minutos.');
+      }
+      viaLista = true;
+    }
     const lvl   = c.level || 0;
     const voc   = c.vocation || '';
     const share = pfCalcShare(lvl);
     document.getElementById('pf-char-name-out').textContent = c.name;
-    document.getElementById('pf-char-detail').textContent   = '· ' + voc + ' · Nível ' + lvl;
+    document.getElementById('pf-char-detail').textContent   = '· ' + voc + ' · Nível ' + lvl + (viaLista ? ' (lista de online)' : '');
     document.getElementById('pf-char-share').textContent    = share.min + ' – ' + share.max;
     document.getElementById('pf-lvl-min').value = share.min;
     document.getElementById('pf-lvl-max').value = share.max;
@@ -16433,6 +16464,7 @@ async function loadPartyFinder() {
     const excludedGuildResults = results.slice(2);
 
     const players = worldRes.value?.world?.online_players || [];
+    if (players.length) window.__pfOnline = { world: pfWorld, players: players };
     const guildMembers = new Set();
     (guildRes.value?.guild?.members || []).forEach(function(m) {
       guildMembers.add((m.name || '').toLowerCase());

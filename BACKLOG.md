@@ -6,6 +6,11 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 
 ---
 
+## 🔎 Party finder: busca de personagem com a TibiaData fora (build 2026-12-08pfbusca75)
+- 08/12: "Corda do Birinbau" dava "A API do Tibia (TibiaData) não respondeu". Não era bug de nome com espaço: a rota /v4/character da TibiaData estava dando 502 para qualquer char (oficial e Worker), enquanto /world e /guild funcionavam. O espelho tibiadata.bytewizards.de responde 404 para tudo (morto).
+- Correção: se /v4/character falhar, pfSearchChar procura o nome na lista de online do mundo (cache do último carregamento) e nos membros da guild Pandas. Achando, preenche a faixa de share e marca "(lista de online)". Sem achar, explica que a busca está fora e que dá para ajustar a faixa à mão.
+- Pendente: a mesma queda afeta o cadastro de char (edge function character-verify) e /api/char do site novo. Avaliar trocar o espelho morto.
+
 ## 🧮 Fórmula de dano revisada + builds 200/300/400 (07/12)
 Pedido do Kemay: "valida se a nossa fórmula de dano está correta" + sets 200/300/400 de todas as vocações.
 - [x] `calculadora-dano.html`: crítico padrão 10/50, stances de EK/RP/Monk, auto do Monk +100%, nível mínimo nas armas, itens de mago que não contavam pro druid, Falcon Greaves/Fabulous Legs pro paladino, fix do render com perk inválido. Detalhes em DOCUMENTACAO-CALCULADORA.md (item 18).
