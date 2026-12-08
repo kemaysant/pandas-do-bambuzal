@@ -1,10 +1,23 @@
 # Tibia Panda — Produto · Status & Backlog
 
-_Atualizado: 2026-12-04_
+_Atualizado: 2026-12-07_
 
 Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade. Regra permanente: **dados reais, nunca inventados**. O produto cresceu além das builds: hoje tem bosses, eventos/agenda, hunt analyser, economia (Panda Coins)/store e conta social. Esta primeira parte é o **roadmap atual por área**; a parte detalhada de **Builds & Ferramentas** segue preservada mais abaixo.
 
 ---
+
+## 🧮 Fórmula de dano revisada + builds 200/300/400 (07/12)
+Pedido do Kemay: "valida se a nossa fórmula de dano está correta" + sets 200/300/400 de todas as vocações.
+- [x] `calculadora-dano.html`: crítico padrão 10/50, stances de EK/RP/Monk, auto do Monk +100%, nível mínimo nas armas, itens de mago que não contavam pro druid, Falcon Greaves/Fabulous Legs pro paladino, fix do render com perk inválido. Detalhes em DOCUMENTACAO-CALCULADORA.md (item 18).
+- [x] 30 builds novas no banco (aprovadas, conferidas byte a byte). Rollback em tibiapanda_builds/builds-200-300-400-rollback.sql.
+- [x] `index.html`: nomes das stances novas nas tags da build (STANCE_LBL).
+- [ ] Push (Mike) + restart do serviço na VPS; testar no site com cache-buster.
+- [ ] Testar no jogo o multiplicador do spender do Monk (termo por level que não está no TibiaWiki).
+- [ ] Editor de builds (dc-editor.json) ainda não oferece as stances de EK/RP/Monk no seletor.
+- [x] Builds-modelo 500 a 1000 refeitas (08/12, Kemay escolheu corrigir): ED/EK/Monk/RP com itens dentro do nível, mesmo padrão das 200/300/400, aprovadas; Elder Druid 600 criada. Master Sorcerer 500-1000 mantidas (já tinham guia), só crítico 90->50 e dano recalculado. Backup em backup.builds_modelos_20261208; SQL e rollback em tibiapanda_builds/modelos-500-1000*.sql.
+- [ ] Builds-modelo "• Nível N" abaixo de 500 (ex.: Master Sorcerer 200/300/400) ainda na fórmula antiga.
+- [ ] Master Sorcerer 500-1000: dano não cresce com o nível (800 usa 8 alvos no Rage of the Skies), padronizar se o Kemay quiser.
+- [ ] Recalcular o dano gravado das builds publicadas com a calculadora nova (o número salvo é o da época).
 
 ## 🧮 Calculadora de dano com a roda nova (04/12)
 Pedido da Kemay: a calculadora de dano estava com a roda antiga. Mesmos dados do planner oficial do Tibia.com usados no fix72.

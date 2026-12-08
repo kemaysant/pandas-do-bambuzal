@@ -133,6 +133,16 @@ Ressalva honesta: em níveis baixos (200–300) algumas peças ficam vazias **de
 magos não têm perna/amuleto com ML abaixo do nível 400, e melee de nível baixo não ganha skill
 nas pernas (confirmado na pesquisa). Vazio é o correto e não afeta o dano.
 
+
+### Builds 200/300/400 (07/12/2026)
+30 builds novas, aprovadas, autor "Tibia Panda 🐼", nomes "<Vocação> Nível N (variante)": ED gelo/terra,
+MS morte/fogo, EK machado/clava/espada, RP arco/besta, Monk fist (Cobra Bo 250/300/399 ficou em outra
+conversa). Todo item com nível mínimo ≤ N (TibiaWiki). Cenário fixo: crítico 10/50, 1 alvo nas magias de
+alvo único e 5 nas de área (o arco com Diamond Arrow conta o auto em 5; a besta em 1), roda = padrão dos
+modelos, perks da arma = primeira opção que dá dano. Stance: Elemental Synthesis, Decay/Flames, Blood
+Rage, Sharpshooter, Virtue of Harmony. Itens fora do catálogo (Ornate Legs, Depth Calcei, Falcon Plate,
+Prismatic Boots, aljavas) ficam citados nas notas da build. Gerador: `tibiapanda_calc/gen.py` nos arquivos
+do projeto; SQL e rollback em `tibiapanda_builds/builds-200-300-400*.sql`.
 ---
 
 ## 7. Histórico de mudanças (changelog do projeto)
@@ -188,6 +198,24 @@ a média bate). Crit/Fatal/Transcendence (`effMult`/função `po`) já haviam si
 bundle real do tibiatools.
 
 ---
+
+18. **Revisão da fórmula (07/12/2026, pedido do Kemay)**, conferida no TibiaWiki:
+    - Crítico padrão **10% / 50%** (5%/10% intrínseco + Powerful Strike 5%/40%). Era 10%/90%.
+      Builds salvas guardam o próprio crítico em `inp.critd`, então as antigas não mudam ao abrir.
+    - **Stances de EK/RP/Monk** (`VOC_STANCES`): Blood Rage (+25% skill de arma), Sharpshooter
+      (+32% distance), Virtue of Justice (+8% fist, serene +16%), Virtue of Harmony (+3% no harmony
+      base, serene +6%). Sem tier. O % entra na skill total em `ctxNow` (`skill-percent`); Harmony
+      entra no multiplicador dos spenders (`harmony-base`). Sem stance, o número é o mesmo de antes.
+    - Auto-ataque do Monk: Way of the Monk **+100%** (antes o cálculo usava +50%).
+    - Spender do Monk segue `×(1+0,16×(7+0,005×level))`. O termo do level vem da calculadora de
+      referência (changelog 01/09/2026) e **não está no TibiaWiki** (lá é 2,12 fixo): falta testar no jogo.
+    - `levelrequired` (TibiaWiki) em 610 armas; o seletor já mostra "lv X".
+    - 28 itens de mago sem `vocations` contavam só pro sorcerer (Gnome Helmet/Legs, Collar e Ring of
+      Green Plasma, Falcon Circlet, spellbooks...): agora `sorcerer`+`druid`. Falcon Greaves e
+      Fabulous Legs também dão distance (paladino).
+    - Fix de UI: perk de proficiência salvo com índice que não existe na árvore da arma quebrava o
+      `render()` no meio (a stance aparecia "Nenhuma" mas contava no dano). `renderProf` ignora o perk.
+19. **30 builds 200/300/400** (ver seção 6).
 
 ## 8. Deploy
 
