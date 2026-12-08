@@ -6,10 +6,12 @@ Objetivo: ser o hub do Tibia BR — ferramentas de alto padrão **e** comunidade
 
 ---
 
-## 🔎 Party finder: busca de personagem com a TibiaData fora (build 2026-12-08pfbusca75)
+## 🔎 Party finder: busca de personagem com a TibiaData fora + share certo (builds 2026-12-08pfbusca75 e pfshare76)
+- pfshare76: o Party finder calculava o share como 2/3 pra baixo até 4/3 pra cima (371 dava 247 a 495). Agora usa a regra do Tibia, igual à calculadora de Exp share: mínimo = 2/3 arredondado pra cima, máximo = 3/2 arredondado pra baixo (371 dá 248 a 556). Mesmo ajuste na calculadora antiga calcPT e nos stats da página de char (cpgStats), que usavam Math.round.
 - 08/12: "Corda do Birinbau" dava "A API do Tibia (TibiaData) não respondeu". Não era bug de nome com espaço: a rota /v4/character da TibiaData estava dando 502 para qualquer char (oficial e Worker), enquanto /world e /guild funcionavam. O espelho tibiadata.bytewizards.de responde 404 para tudo (morto).
 - Correção: se /v4/character falhar, pfSearchChar procura o nome na lista de online do mundo (cache do último carregamento) e nos membros da guild Pandas. Achando, preenche a faixa de share e marca "(lista de online)". Sem achar, explica que a busca está fora e que dá para ajustar a faixa à mão.
-- Pendente: a mesma queda afeta o cadastro de char (edge function character-verify) e /api/char do site novo. Avaliar trocar o espelho morto.
+- charlite77: a TibiaData está em "restriction mode" (highscores por vocação devolvem erro 9002; /v4/character dá 502 de forma intermitente). Novo helper tpCharLite/tpCharOrLite (logo depois do tibiaFetch): ficha completa primeiro; se cair, procura nome na lista de online, na guild Pandas e no top 1000 de experiência do mundo (cache 10 min). Usado no Party finder, no Hunt finder (lookupHFChar), na linha de vocação/level do perfil (tpEnrichHero) e no level do formulário de foto de casa. Páginas que precisam de mortes, conquistas, casas ou conta (cpgGo, lookupChar, mortes recentes, vitrine, houses) continuam com a mensagem de erro, para não mostrar dado incompleto como se fosse real.
+- Pendente: fallback de verdade = rota /tibiacom/character no Worker lendo a página do Tibia.com (rascunho em project-files tibiapanda_fallback/worker-tibiacom-character.js, não testado: o Tibia.com pode bloquear Workers). Depois disso, usar nela o site novo (/api/char e Buscar personagem, no VPS) e a edge function character-verify. Espelho tibiadata.bytewizards.de está morto (404 em tudo).
 
 ## 🧮 Fórmula de dano revisada + builds 200/300/400 (07/12)
 Pedido do Kemay: "valida se a nossa fórmula de dano está correta" + sets 200/300/400 de todas as vocações.

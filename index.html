@@ -1562,6 +1562,54 @@ async function tibiaFetch(path) {
   try { window.tpDataFail && window.tpDataFail(); } catch(_e) {}
   const e = new Error('A API do Tibia (TibiaData) não respondeu agora. Tente de novo em alguns minutos.'); e.cause = lastErr; throw e;
 }
+
+// fix77: busca "leve" de personagem para quando /v4/character da TibiaData cai
+// (ela entra em "restriction mode" e a rota de personagem para, mas /world,
+// /guild e o top 1000 de experiência do mundo seguem no ar). Devolve só
+// {name, level, vocation, world, lite:true} ou null. Use apenas onde level e
+// vocação bastam: não tem mortes, conquistas, casas nem conta.
+const __tpLiteCache = {};
+async function tpCharLite(name) {
+  const key = (name || '').trim().toLowerCase();
+  if (!key) return null;
+  const w = CONFIG.world;
+  const cached = __tpLiteCache[w];
+  const fresh = cached && (Date.now() - cached.t < 10 * 60 * 1000);
+  const find = list => (list || []).find(p => (p.name || '').toLowerCase() === key);
+  const pack = (p, src) => p ? { name: p.name, level: p.level || 0, vocation: p.vocation || '', world: p.world || w, lite: true, fonte: src } : null;
+  // 1. lista de online do mundo (o Party finder guarda a última em window.__pfOnline)
+  let online = (window.__pfOnline && window.__pfOnline.world === w) ? window.__pfOnline.players : (fresh ? cached.online : null);
+  if (!online) { try { const r = await tibiaFetch('/v4/world/' + encodeURIComponent(w)); online = r?.world?.online_players || []; } catch(_e) { online = []; } }
+  let hit = find(online); if (hit) return pack(hit, 'online');
+  // 2. membros da guild Pandas (trazem level e vocação mesmo offline)
+  try { const r = await tibiaFetch('/v4/guild/' + encodeURIComponent(CONFIG.guildName)); hit = find(r?.guild?.members); if (hit) return pack(hit, 'guild'); } catch(_e) {}
+  // 3. top 1000 de experiência do mundo (20 páginas, cache de 10 min)
+  let top = fresh ? cached.top : null;
+  if (!top) {
+    const pages = await Promise.all(Array.from({ length: 20 }, (_, i) => tibiaFetch('/v4/highscores/' + encodeURIComponent(w) + '/experience/all/' + (i + 1)).catch(() => null)));
+    top = pages.flatMap(p => p?.highscores?.highscore_list || []);
+    __tpLiteCache[w] = { t: Date.now(), online: online, top: top };
+  }
+  hit = find(top); if (hit) return pack(hit, 'highscores');
+  return null;
+}
+// Tenta a ficha completa; se a TibiaData não responder, cai na busca leve.
+// Devolve {c, lite}. Se não achar em lugar nenhum, relança o erro original.
+async function tpCharOrLite(name) {
+  try {
+    const data = await tibiaFetch('/v4/character/' + encodeURIComponent(name));
+    const c = data?.character?.character;
+    if (c) return { c: c, lite: false, data: data };
+    throw Object.assign(new Error('Personagem não encontrado no Tibia. Confira o nome exato.'), { notFound: true });
+  } catch (e1) {
+    if (e1 && e1.notFound) throw e1;
+    const c = await tpCharLite(name);
+    if (c) return { c: c, lite: true, data: null };
+    const e = new Error('A busca de personagem da TibiaData está fora do ar agora e "' + name + '" não aparece na lista de online, na guild Pandas nem no top 1000 de ' + CONFIG.world + '. Tente de novo em alguns minutos.');
+    e.cause = e1; e.liteMiss = true; throw e;
+  }
+}
+window.tpCharLite = tpCharLite; window.tpCharOrLite = tpCharOrLite;
 </script>
 
 <!-- ── SIDEBAR OVERLAY (mobile) ── -->
@@ -12002,7 +12050,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-12-08pfbusca75';
+window.TP_BUILD = '2026-12-08charlite77';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -13052,9 +13100,7 @@ async function lookupHFChar() {
   errEl.style.display = 'none';
 
   try {
-    const data = await tibiaFetch(`/v4/character/${encodeURIComponent(name)}`);
-    const c = data?.character?.character;
-    if (!c) throw new Error('Personagem não encontrado');
+    const c = (await tpCharOrLite(name)).c; // fix77: cai na busca leve se a TibiaData cair
 
     const lvl    = c.level || 0;
     const voc    = c.vocation || '';
@@ -13507,7 +13553,7 @@ function calcPT() {
   const el = document.getElementById('pt-result');
   el.style.display = 'block';
   if (!lvl||lvl<1){el.innerHTML='<div class="result-status status-bad">Nível inválido.</div>';return;}
-  const min=Math.round(lvl*2/3), max=Math.round(lvl*3/2);
+  const min=Math.ceil(lvl*2/3), max=Math.floor(lvl*3/2);
   el.innerHTML=`
     <div class="result-row"><span class="result-key">Nível mínimo</span><span class="result-val">${min}</span></div>
     <div class="result-row"><span class="result-key">Seu nível</span><span class="result-val" style="color:var(--bamboo)">${lvl}</span></div>
@@ -13569,7 +13615,7 @@ function cpgDT(s){if(!s)return'—';var d=new Date(s);if(isNaN(d))return'—';
 function cpgDate(s){if(!s)return'—';var d=new Date(s);return isNaN(d)?'—':d.toLocaleDateString('pt-BR');}
 function cpgYears(s){var d=new Date(s);if(isNaN(d))return'';var y=Math.floor((Date.now()-d)/3.156e10);return y>0?'('+y+' anos atrás)':'';}
 function cpgStats(voc,lvl){var g=cpgVoc(voc).g;var n=Math.max(0,lvl-8);
-  return{hp:185+g[0]*n,mana:90+g[1]*n,cap:470+g[2]*n,smin:Math.round(lvl*2/3),smax:Math.round(lvl*3/2)};}
+  return{hp:185+g[0]*n,mana:90+g[1]*n,cap:470+g[2]*n,smin:Math.ceil(lvl*2/3),smax:Math.floor(lvl*3/2)};}
 try{ window.cpgStats=cpgStats; window.cpgNf=cpgNf; }catch(e){}
 function cpgTibAge(created){var d=new Date(created);if(isNaN(d))return'—';
   var months=(Date.now()-d)/8.64e7;var years=Math.floor(months/12);var rem=Math.floor(months%12);
@@ -16230,8 +16276,9 @@ const SERVER_GUILDS = [
 
 function pfCalcShare(lvl) {
   if (!lvl || lvl <= 0) return { min: 1, max: 4000 };
-  const min = Math.max(1,    Math.floor(lvl * (2/3)));
-  const max = Math.min(4000, Math.ceil(lvl  * (4/3)));
+  // Regra do Tibia (fix76): mínimo = 2/3 arredondado pra cima, máximo = 3/2 arredondado pra baixo
+  const min = Math.max(1,    Math.ceil(lvl * 2 / 3));
+  const max = Math.floor(lvl * 3 / 2);
   return { min, max };
 }
 
@@ -16354,23 +16401,6 @@ function pfAutoRefresh() {
   }, 350);
 }
 
-// fix75: acha o char na lista de online do mundo (cache do último carregamento
-// ou busca nova) e nos membros da guild Pandas. Devolve {name, level, vocation}.
-async function pfFindCharFallback(name) {
-  const key = (name || '').trim().toLowerCase();
-  if (!key) return null;
-  const w = (typeof CONFIG!=='undefined' && CONFIG.world) ? CONFIG.world : PF_WORLD;
-  let online = (window.__pfOnline && window.__pfOnline.world === w) ? window.__pfOnline.players : null;
-  if (!online) {
-    try { const wr = await tibiaFetch('/v4/world/' + encodeURIComponent(w)); online = wr?.world?.online_players || []; } catch(_e) { online = []; }
-  }
-  let hit = online.find(p => (p.name || '').toLowerCase() === key);
-  if (!hit) {
-    try { const gr = await tibiaFetch('/v4/guild/' + encodeURIComponent(PF_GUILD)); hit = (gr?.guild?.members || []).find(m => (m.name || '').toLowerCase() === key); } catch(_e) {}
-  }
-  return hit ? { name: hit.name, level: hit.level || 0, vocation: hit.vocation || '' } : null;
-}
-
 async function pfSearchChar() {
   const name   = (document.getElementById('ptf-char-input').value || '').trim();
   const resEl  = document.getElementById('pf-char-result');
@@ -16381,28 +16411,13 @@ async function pfSearchChar() {
   errEl.style.display  = 'none';
   loadEl.style.display = 'flex';
   try {
-    let c = null, viaLista = false;
-    try {
-      const data = await tibiaFetch('/v4/character/' + encodeURIComponent(name));
-      c = data?.character?.character || null;
-      if (!c) throw Object.assign(new Error('Personagem não encontrado'), { notFound: true });
-    } catch (e1) {
-      // fix75: a rota /v4/character da TibiaData às vezes cai (502 para qualquer
-      // nome) enquanto /world e /guild seguem no ar. Procura o nome na lista de
-      // online do mundo e nos membros da guild antes de desistir.
-      c = await pfFindCharFallback(name);
-      if (!c) {
-        if (e1 && e1.notFound) throw e1;
-        const w = (typeof CONFIG!=='undefined' && CONFIG.world) ? CONFIG.world : PF_WORLD;
-        throw new Error('A busca de personagem da TibiaData está fora do ar agora e "' + name + '" não está online em ' + w + '. Ajuste a faixa de level abaixo à mão ou tente de novo em alguns minutos.');
-      }
-      viaLista = true;
-    }
+    const got = await tpCharOrLite(name);
+    const c = got.c, viaLista = got.lite;
     const lvl   = c.level || 0;
     const voc   = c.vocation || '';
     const share = pfCalcShare(lvl);
     document.getElementById('pf-char-name-out').textContent = c.name;
-    document.getElementById('pf-char-detail').textContent   = '· ' + voc + ' · Nível ' + lvl + (viaLista ? ' (lista de online)' : '');
+    document.getElementById('pf-char-detail').textContent   = '· ' + voc + ' · Nível ' + lvl + (viaLista ? ' (dados do ' + (c.fonte === 'highscores' ? 'top 1000' : c.fonte === 'guild' ? 'quadro da guild' : 'online agora') + ')' : '');
     document.getElementById('pf-char-share').textContent    = share.min + ' – ' + share.max;
     document.getElementById('pf-lvl-min').value = share.min;
     document.getElementById('pf-lvl-max').value = share.max;
@@ -19742,7 +19757,7 @@ function ewEnsureTcInput() {
     var mc=g('pf-mainchar');
     try{
       var info=window.__heroInfo[feat.name];
-      if(!info){ var data=await tibiaFetch('/v4/character/'+encodeURIComponent(feat.name)); info=data&&data.character&&data.character.character; if(info) window.__heroInfo[feat.name]=info; }
+      if(!info){ var data=null; try{ data=await tibiaFetch('/v4/character/'+encodeURIComponent(feat.name)); }catch(_e){ if(window.tpCharLite){ var lt=await window.tpCharLite(feat.name); if(lt) data={character:{character:lt}}; } } info=data&&data.character&&data.character.character; if(info&&!info.lite) window.__heroInfo[feat.name]=info; }
       if(!info) return;
       if(mc){ var line=[info.vocation,(info.level?('Lvl '+info.level):null),info.world].filter(Boolean).join(' · ');
         if(info.title) line+=' · <b>'+info.title+'</b>'; mc.innerHTML=line; }
@@ -22121,7 +22136,10 @@ window.tpLoadJornada=async function(){
       var c=(d&&d.character&&d.character.character)||{};
       state.formChar={ name:name, level:c.level||null, title:c.title||'' };
       if(info) info.innerHTML='🎽 <b>Lvl '+(c.level||'?')+'</b>'+(c.title?' · <span style="color:var(--bamboo-light,#a78bfa);font-weight:600">'+esc(c.title)+'</span>':'')+(c.vocation?' <span style="color:var(--muted,#63607a)">· '+esc(c.vocation)+'</span>':'');
-    }).catch(function(){ state.formChar={ name:name, level:null, title:'' }; if(info) info.innerHTML='<span style="color:var(--muted,#63607a)">Não consegui buscar o level agora — pode enviar mesmo assim.</span>'; });
+    }).catch(function(){ state.formChar={ name:name, level:null, title:'' };
+      var lp=(window.tpCharLite?window.tpCharLite(name):Promise.resolve(null)).catch(function(){return null;});
+      lp.then(function(lt){ if(lt&&s.value===name){ state.formChar={ name:name, level:lt.level||null, title:'' }; if(info) info.innerHTML='🎽 <b>Lvl '+(lt.level||'?')+'</b>'+(lt.vocation?' <span style="color:var(--muted,#63607a)">· '+esc(lt.vocation)+'</span>':''); }
+        else if(info) info.innerHTML='<span style="color:var(--muted,#63607a)">Não consegui buscar o level agora — pode enviar mesmo assim.</span>'; }); });
   };
   function hsMagic(b){
     if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47) return 'png';
