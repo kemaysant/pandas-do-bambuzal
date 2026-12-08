@@ -12050,7 +12050,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-12-08charlite77';
+window.TP_BUILD = '2026-12-08apifora78';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
@@ -19541,7 +19541,7 @@ function ewEnsureTcInput() {
   let PENDING_CHAR=null;
   function fnErr(m){ if(m==='char_not_found') return 'Personagem não encontrado no Tibia. Confira o nome exato (com espaços e acentos).'; if(m==='tibia_unavailable') return 'A API do Tibia (TibiaData) não respondeu agora. Tente de novo em alguns minutos.'; if(m==='unauthorized') return 'Sessão expirada. Entre novamente.'; return 'Erro: '+m; }
   async function callFn(action,name){
-    const res=await tpAuthFetch(SB+'/functions/v1/character-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,name:name})});
+    const res=await tpAuthFetch(SB+'/functions/v1/character-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,name:name,world:(typeof CONFIG!=='undefined'&&CONFIG.world)||''})});
     const data=await res.json().catch(()=>({}));
     if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
     return data;
@@ -23025,6 +23025,7 @@ window.tpLoadJornada=async function(){
         if(!gr.ok||!gj||!gj.ok){ var em=gj&&gj.error||''; var m2='Não consegui criar o evento de guild.';
           if(/not_leader/.test(em)) m2='Só o líder ou vice-líder da guild pode criar eventos de guild. Seu rank ('+((gj&&gj.rank)||'?')+') não é de liderança.';
           else if(/no_guild/.test(em)) m2='Esse personagem não está em nenhuma guild no momento.';
+          else if(/tibia_unavailable/.test(em)) m2='A API do Tibia não respondeu para conferir sua guild agora. Tente de novo em alguns minutos.';
           else if(/need_verified/.test(em)) m2='Escolha um personagem verificado seu para criar o evento de guild.';
           else if(/data/.test(em)) m2='Data/hora inválida.'; else if(/titulo/.test(em)) m2='Título obrigatório.';
           toast(m2,'error'); restore(); return;
@@ -24176,6 +24177,7 @@ window.tpLoadJornada=async function(){
     case 'site': return 'Falta: '+(j.miss||'uma ação no site')+'.';
     case 'no_verified_char': return 'Verifique um personagem no seu perfil primeiro pra resgatar.';
     case 'claimed': return 'Você já resgatou esse capítulo. 🐼';
+    case 'tibia_unavailable': return 'A API do Tibia não respondeu agora, então não deu pra conferir '+(j.char?'o '+j.char:'seu personagem')+'. Tente de novo em alguns minutos.';
     default: return 'Não consegui resgatar agora.';
   } }
   window.tpJorClaim=async function(code,idx){
