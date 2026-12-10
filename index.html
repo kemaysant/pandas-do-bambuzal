@@ -3488,8 +3488,8 @@ body.light .tp-xmas{--xm-a:#fff7e6;--xm-b:#fde8ec;--xm-snow:rgba(124,58,237,.18)
   };
 
   window.tpAdminInit=function(){
-    // Painel antigo foi substituído pelo /admin do site novo: dentro do /classico, manda para lá.
-    try{ if(/^\/classico/.test(location.pathname)){ (window.top||window).location.href='/admin'; return; } }catch(e){}
+    // Painel antigo foi substituído pelo /pandamin do site novo: dentro do /classico, manda para lá.
+    try{ if(/^\/classico/.test(location.pathname)){ (window.top||window).location.href='/pandamin'; return; } }catch(e){}
     var gate=g('admin-gate'), wrap=g('admin-wrap');
     var show=function(){ var ok=!!window.TP_IS_ADMIN; if(gate)gate.style.display=ok?'none':''; if(wrap)wrap.style.display=ok?'':'none'; if(ok) tpAdminOverview(); };
     if(window.__tpAdminChecked){ show(); }
