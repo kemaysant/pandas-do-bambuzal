@@ -3488,6 +3488,8 @@ body.light .tp-xmas{--xm-a:#fff7e6;--xm-b:#fde8ec;--xm-snow:rgba(124,58,237,.18)
   };
 
   window.tpAdminInit=function(){
+    // Painel antigo foi substituído pelo /admin do site novo: dentro do /classico, manda para lá.
+    try{ if(/^\/classico/.test(location.pathname)){ (window.top||window).location.href='/admin'; return; } }catch(e){}
     var gate=g('admin-gate'), wrap=g('admin-wrap');
     var show=function(){ var ok=!!window.TP_IS_ADMIN; if(gate)gate.style.display=ok?'none':''; if(wrap)wrap.style.display=ok?'':'none'; if(ok) tpAdminOverview(); };
     if(window.__tpAdminChecked){ show(); }
@@ -12050,7 +12052,7 @@ const OUTFIT_BASE = 'outfits-pack';
 const FLOOR_BASE = 'floors';
 // Versão do build: usada pra "furar" o cache do manifest quando você atualiza.
 // Bumpe isto (e o build do rodapé) a cada deploy que mexe no manifest/outfits.
-window.TP_BUILD = '2026-12-08apifora78';
+window.TP_BUILD = '2026-12-10admin79';
 
 // Comentários por hunt — exigem LOGIN na conta do site (window.TP_AUTH) + >=1 personagem verificado.
 // Leitura é pública; publicação vai pela RPC tp_hunt_comment_add (SECURITY DEFINER, checa verificação).
