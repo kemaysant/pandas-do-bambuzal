@@ -1,0 +1,39 @@
+name: Teste Char Bazaar
+# Teste único: o GitHub Actions consegue ler o Char Bazaar do Tibia.com?
+# Não grava nada, só escreve o resultado no resumo da execução. Pode apagar depois.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/teste-charbazaar.yml'
+permissions:
+  contents: read
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler paginas do Char Bazaar
+        run: |
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          teste () {
+            nome="$1"; url="$2"
+            code=$(curl -sS -L -A "$UA" -H 'Accept-Language: pt-BR,en;q=0.8' -o pagina.html -w '%{http_code}' "$url" || echo erro)
+            tam=$(wc -c < pagina.html 2>/dev/null || echo 0)
+            leiloes=$(grep -o 'class="Auction"' pagina.html 2>/dev/null | wc -l)
+            cf=$(grep -c -i -E 'just a moment|cf-chl|attention required' pagina.html 2>/dev/null || true)
+            echo "| $nome | $code | $tam | $leiloes | $cf |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$nome http=$code bytes=$tam leiloes=$leiloes cloudflare=$cf"
+          }
+          echo "## Resultado do teste" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Página | HTTP | Bytes | Leilões achados | Bloqueio Cloudflare |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          teste "Leilões atuais p1" "https://www.tibia.com/charactertrade/?subtopic=currentcharactertrades"
+          sleep 3
+          teste "Leilões atuais p2" "https://www.tibia.com/charactertrade/?subtopic=currentcharactertrades&currentpage=2"
+          sleep 3
+          teste "Histórico p1" "https://www.tibia.com/charactertrade/?subtopic=pastcharactertrades"
+          sleep 3
+          teste "Lista de mundos" "https://www.tibia.com/community/?subtopic=worlds"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Trecho da página 1 (título):" >> "$GITHUB_STEP_SUMMARY"
+          curl -sS -A "$UA" "https://www.tibia.com/charactertrade/?subtopic=currentcharactertrades" | grep -o '<title>[^<]*' | head -1 >> "$GITHUB_STEP_SUMMARY" || true
