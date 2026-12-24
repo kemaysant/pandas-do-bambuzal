@@ -175,7 +175,7 @@ body:not([data-v]) .so-v,body[data-v] .so-c,body[data-v] #meu{display:none!impor
 #cv{display:block;width:100%;height:410px;image-rendering:pixelated}
 .hud{position:absolute;left:12px;top:12px;background:#0d0c12d9;border-radius:6px;padding:6px 14px;display:flex;gap:18px;color:#eae8f2}
 .hud div{font-size:13px;color:#bfbccb}.hud b{display:block;font:700 26px/1 var(--f-display);color:#eae8f2;font-variant-numeric:tabular-nums}
-#pag #stop{position:absolute;right:12px;top:12px;background:#0d0c12d9;color:#eae8f2;border-color:#4a465f}#pag #snd{position:absolute;right:12px;bottom:12px;background:#0d0c12d9;color:#eae8f2;border-color:#4a465f;font-size:13px;min-height:34px}#pag #snd[aria-pressed=false]{color:#9a96ab}
+#pag #stop{position:absolute;right:12px;top:12px;background:#0d0c12d9;color:#eae8f2;border-color:#4a465f}#pag #snd{position:absolute;right:12px;bottom:12px;background:#0d0c12d9;color:#eae8f2;border-color:#4a465f;font-size:13px;min-height:34px}
 .play{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:16px;align-items:start}.lft>*{margin-top:12px}.lft>.stage{margin-top:0}
 .side{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:16px}#start{display:grid;gap:14px}
 @media(max-width:1000px){.play{grid-template-columns:1fr}#start{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}}
@@ -187,7 +187,7 @@ body:not([data-v]) .so-v,body[data-v] .so-c,body[data-v] #meu{display:none!impor
 .tl,.lg{border:1px solid var(--line);background:var(--low);border-radius:8px;overflow:hidden}#tl{display:block;width:100%;height:156px}
 .lg{border:0!important;background:none!important;height:560px}.lg h2{font-size:19px;margin-bottom:6px}.lg p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:14px;line-height:1.3;padding:3px 0;color:var(--ink)}.lg p span{overflow-wrap:anywhere}.lg p b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.lg .fine{display:block;color:var(--ink3)}
 @media(max-width:1000px){.lg{height:190px}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.chips button{display:inline-flex;align-items:center;gap:8px;min-height:40px;height:auto;padding:4px 12px;font-size:14px}.chips button[aria-pressed=true]{background:var(--vios);border-color:var(--vio);color:var(--viot)}.chips canvas{width:28px;height:28px;image-rendering:pixelated}.bol{display:grid;gap:6px;max-width:420px;margin:12px 0 14px}.bol span{font-size:14px;color:var(--ink2)}
+.som{display:grid;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--line2);border-radius:8px;background:var(--up)}.som label{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:14px;font-weight:600}.som input{width:100%;accent-color:var(--vio);height:28px}.som label b{text-align:right;font-variant-numeric:tabular-nums}.som .chips{margin:0}.som .row{margin:0;gap:8px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.chips button{display:inline-flex;align-items:center;gap:8px;min-height:40px;height:auto;padding:4px 12px;font-size:14px}.chips button[aria-pressed=true]{background:var(--vios);border-color:var(--vio);color:var(--viot)}.chips canvas{width:28px;height:28px;image-rendering:pixelated}.bol{display:grid;gap:6px;max-width:420px;margin:12px 0 14px}.bol span{font-size:14px;color:var(--ink2)}
 .bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,84px));gap:10px 8px;justify-content:center;align-items:start}
 @media(max-width:480px){.bar{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #pag .k{padding:0;border:0;min-height:0;background:none;text-align:center;touch-action:manipulation;user-select:none}
@@ -275,7 +275,8 @@ html,body{background:none!important;min-height:0!important;height:auto!important
 <div class="sug so-c" id="qda" hidden></div><div class="dono so-c" id="dono" hidden></div><div id="tv"><div class="play"><div class="lft">
 <div class="stage"><canvas id="cv"></canvas>
 <div class="hud" id="hud" hidden><div>Turno<b id="ht">1</b></div><div>Faltam<b id="hs">60 s</b></div><div>Perdidos<b id="htp">0</b></div><div class="hd">Dano por turno<b id="hd">0</b></div><div id="hk" hidden>Mortes<b id="kk">0</b></div><div id="hr" hidden>Ritmo<b id="rr">100%</b></div></div>
-<button id="stop" hidden>Parar</button><button id="snd" aria-pressed="true">Som</button><button class="pri" id="go">Começar</button></div>
+<button id="stop" hidden>Parar</button><button id="snd" aria-controls="som" aria-expanded="false">Som</button><button class="pri" id="go">Começar</button></div>
+<div class="som" id="som" role="group" aria-label="Som do treino" hidden></div>
 <div class="har" id="har" hidden><span>Harmonia</span><div id="hp"><i></i><i></i><i></i><i></i><i></i></div><b id="hn">0 de 5</b></div>
 <div class="bar" id="bar"></div>
 <p class="note" id="note"></p>
@@ -356,12 +357,13 @@ const kid=()=>st.v+({m:'-m',i:'-i'}[st.b]||'');
 const keys=()=>st.keys[kid()]||(st.keys[kid()]=(st.b=='m'?MUL:DEF)[st.v].map(([k,...a])=>({k,a})));
 const icon=(c,id)=>{const x=c.getContext('2d'),i=S[id].i;c.width=c.height=38;const d=()=>{x.clearRect(0,0,38,38);x.drawImage(I.ic,i%12*38,(i/12|0)*38,38,38,0,0,38,38)};I.ic.complete?d():I.ic.addEventListener('load',d)};
 const outfit=(c,v,f)=>{c.width=c.height=46;const x=c.getContext('2d'),o=v=='em'?14:0,d=()=>x.drawImage(I.of,f*64+18-o,VK.indexOf(v)*64+18,46,46,0,0,46,46);I.of.complete?d():I.of.addEventListener('load',d)};
-let ac,mst;const buf={},beep=(f,l,g)=>{if(!st.snd||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(v).connect(mst);o.start(t);o.stop(t+l)};
+let ac,mst,mvo;const buf={},SOM={aa:'Auto attack',atk:'Magias de ataque',cura:'Cura e suporte',item:'Poções e itens',mob:'Golpes que você leva',av:'Avisos do treino'},som=k=>st.snd&&ac&&(k=='c'||st.som?.[k]!==0),vol=()=>st.som?.v??100,beep=(f,l,g,k='av')=>{if(!som(k))return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(v).connect(mst);o.start(t);o.stop(t+l)};
 // sons do cliente do Tibia: decodifica uma vez e toca com pequena variação de tom, como no jogo
-function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});mst=ac.createDynamicsCompressor();mst.threshold.value=-14;mst.ratio.value=5;mst.attack.value=.002;mst.release.value=.12;mst.connect(ac.destination);
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});mst=ac.createDynamicsCompressor();mst.threshold.value=-14;mst.ratio.value=5;mst.attack.value=.002;mst.release.value=.12;mvo=ac.createGain();mst.connect(mvo).connect(ac.destination);volume();
  for(const k in SB)ac.decodeAudioData(Uint8Array.from(atob(SB[k]),c=>c.charCodeAt()).buffer).then(b=>buf[k]=b,()=>{})}return ac.resume()}
 const voices=[];
-function play(id,g=.6,d=0){if(!st.snd||!ac)return;const L=(SO[id]||[]).filter(x=>buf[x]);if(!L.length)return;const s=ac.createBufferSource(),v=ac.createGain(),t=ac.currentTime+d/1e3;s.buffer=buf[L[Math.random()*L.length|0]];s.playbackRate.value=.96+Math.random()*.08;v.gain.value=g;s.connect(v).connect(mst);s.start(t);const o={s,v};voices.push(o);s.onended=()=>voices.splice(voices.indexOf(o),1);if(voices.length>10){const q=voices.shift();q.v.gain.setTargetAtTime(0,ac.currentTime,.03)}}
+const volume=()=>{if(ac)mvo.gain.setTargetAtTime((vol()/100)**2,ac.currentTime,.01)};
+function play(id,g,d,k){if(!som(k))return;const L=(SO[id]||[]).filter(x=>buf[x]);if(!L.length)return;const s=ac.createBufferSource(),v=ac.createGain(),t=ac.currentTime+d/1e3;s.buffer=buf[L[Math.random()*L.length|0]];s.playbackRate.value=.96+Math.random()*.08;v.gain.value=g;s.connect(v).connect(mst);s.start(t);const o={s,v};voices.push(o);s.onended=()=>voices.splice(voices.indexOf(o),1);if(voices.length>10){const q=voices.shift();q.v.gain.setTargetAtTime(0,ac.currentTime,.03)}}
 const quiet=()=>voices.forEach(q=>q.v.gain.setTargetAtTime(0,ac.currentTime,.04));
 
 // ---------- dano (mesmas fórmulas da calculadora de dano do site)
@@ -503,16 +505,16 @@ const MOT={soma:['Atrasos somados','O ataque só liberou no meio do turno, porqu
  nada:['Ataque livre e não usado','A magia estava pronta desde o começo do turno e não chegou nenhum aperto.'],
  mana:['Faltou mana','Beba a poção antes de a mana zerar. Ela não atrapalha o ataque.'],
  runa:['Runa sem dano no lugar do ataque','Runas como Magic Wall e Wild Growth usam o grupo de ataque por 2 s.'],
- cut:['Auto attack perdido','Você soltou um ataque menos de 0,5 s antes dele. Solte logo depois do som do auto attack.']};
+ cut:['Auto attack atrasado','Você soltou um ataque menos de 0,5 s antes dele, e ele só saiu 2 s depois da magia. Solte logo depois do auto attack.']};
 function vira(g,t){const e=Math.min(g.turns,Math.floor(t/T+1e-6));while(g.jd<e){const i=g.jd++,k=g.tk[i],a=i*T,b=a+T;if(!k||k.atk)continue;
   const L=[...new Set(keys().flatMap(q=>q.a))].map(x=>S[x]).filter(s=>s.g=='atk'&&!s.ut),fr=Math.min(...L.map(s=>readyAt(g,s))),gr=g.grp.atk||0;
   k.w=k.ut?'runa':k.nm?'mana':fr>=b-1?gr>=b-1?'soma':'rec':k.ee?'cedo':fr-a>150?gr-a>150?'soma':'rec':'nada';if(g==G)log(`Turno ${i+1} sem ataque`,MOT[k.w][0].toLowerCase(),'var(--bad)')}}
 const perd=g=>g.tk.map((k,i)=>[i,k]).filter(([i,k])=>k.cut||i<g.jd&&!k.atk);
 function perdidos(g){const P=perd(g),n=g.dead?g.turns-1:g.turns,C={};for(const[i,k]of P)for(const c of[k.atk?0:k.w,k.cut?'cut':0])if(c)(C[c]=C[c]||[]).push(i+1);
  const q=L=>(L.length>1?'Turnos ':'Turno ')+(L.length>8?L.slice(0,8).join(', ')+` e mais ${L.length-8}`:L.join(', ').replace(/, (\d+)$/,' e $1')),d=Math.max(0,st.dl?st.dl[0]:0),s=(g.pg||0)+d;
- return`<div class="dn"><h3>${P.length?`Turnos perdidos: ${P.length} de ${n}`:'Nenhum turno perdido'}</h3>${P.length?`<ul class="per">${Object.entries(C).sort((a,b)=>b[1].length-a[1].length).map(([c,L])=>`<li><b>${MOT[c][0]}</b><b>${L.length}</b><small>${MOT[c][1]} ${q(L)}.</small></li>`).join('')}</ul>`:'<p class="fine" style="margin-top:4px">Todo turno teve ataque e auto attack.</p>'}${s>=15?`<p class="fine" style="margin-top:8px">${g.pg?`Ping simulado de ${g.pg} ms`:''}${g.pg&&d?' mais ':''}${d?`${g.pg?'s':'S'}eu atraso medido de ${d} ms`:''}: para sair na hora, aperte uns ${s} ms antes de a magia liberar.</p>`:''}</div>`}
+ return`<div class="dn"><h3>${P.length?`Turnos perdidos: ${P.length} de ${n}`:'Nenhum turno perdido'}</h3>${P.length?`<ul class="per">${Object.entries(C).sort((a,b)=>b[1].length-a[1].length).map(([c,L])=>`<li><b>${MOT[c][0]}</b><b>${L.length}</b><small>${MOT[c][1]} ${q(L)}.</small></li>`).join('')}</ul>`:'<p class="fine" style="margin-top:4px">Todo turno teve ataque, e nenhum auto attack ficou para trás por causa de magia adiantada.</p>'}${s>=15?`<p class="fine" style="margin-top:8px">${g.pg?`Ping simulado de ${g.pg} ms`:''}${g.pg&&d?' mais ':''}${d?`${g.pg?'s':'S'}eu atraso medido de ${d} ms`:''}: para sair na hora, aperte uns ${s} ms antes de a magia liberar.</p>`:''}</div>`}
 function press(i){
- const k=keys()[i];if(!G||!k||G.die)return;const t=now()-G.t0;if(t<0||t>G.len)return;vira(G,t);const KT=G.tk[Math.min(G.turns-1,t/T|0)];
+ const k=keys()[i];if(!G||!k||G.die)return;const t=now()-G.t0;if(t<0||t>G.len)return;autos(t);vira(G,t);const KT=G.tk[Math.min(G.turns-1,t/T|0)];
  const id=pick(G,k,t),s=S[id],r=readyAt(G,s),el=els[i],s1=S[k.a[0]],fo=id!=k.a[0]?ownAt(G,k.a[0])-t:0,cedo=fo>0&&fo<500&&s1.g!=s.g;
  const av=s.av?MD.av||0:0;
  const flash=c=>{el.classList.add(c);setTimeout(()=>el.classList.remove(c),160)};
@@ -524,7 +526,7 @@ function press(i){
  // atraso só faz sentido quando a ação esperava o grupo (1º uso fica de fora)
  const gr=G.grp[s.g]||0,late=gr?t-gr:t;
  if(/^Virtue of/.test(s.n))G.vir=s.n=='Virtue of Harmony';
- const wt=fly(missile(s));play(s.o,s.g=='item'?.5:s.g=='atk'?.62:.5);spend(G,s,t);if(G.mo){G.mp-=s.mn||0;G.used+=s.mn||0}mend(s);if(s.av)avatar(av,15000,1);if(s.g=='atk'&&!s.ut)deal(id,s,G.har,G.vir,wt);
+ const wt=fly(missile(s));play(s.o,s.g=='atk'?.62:.5,0,s.g=='atk'?'atk':s.g=='item'?'item':'cura');spend(G,s,t);if(G.mo){G.mp-=s.mn||0;G.used+=s.mn||0}mend(s);if(s.av)avatar(av,15000,1);if(s.g=='atk'&&!s.ut)deal(id,s,G.har,G.vir,wt);
  const col=late<=150?'var(--ok)':late<=400?'var(--warn)':'var(--bad)';G.marks.push({t,g:s.g,late,n1:!gr,to:t+s.gc*1e3});flash('hit');tag(gr?ms(late):'1º uso',gr?col:'var(--ink2)');log(fo>0?`${s.w} (${k.a.indexOf(id)+1}ª ação da tecla ${k.k})`:s.w,gr?ms(late):'1º uso',gr?col:'var(--ink2)');if(cedo)G.tr++;
  const tn=Math.min(G.turns-1,t/T|0);
  if(s.ut&&s.g=='atk')KT.ut=1;
@@ -532,8 +534,9 @@ function press(i){
  else G.tk[tn][s.g]=1;
  let m=`<b style="color:${GC[s.g]}">${s.w}</b>`;
  if(s.g=='atk'){m+=`: ${Math.round(late)} ms depois de liberar.`;
-  // magia de ataque nos 0,5 s antes: aquele auto attack se perde e o próximo sai 2 s depois da magia (regra passada por jogador, sem fonte oficial)
-  if(G.aa-t<RED&&G.aa-t>0&&G.aa<G.len){G.lost++;G.sk=0;G.dirty=1;if(G.an<G.tk.length)G.tk[G.an].cut=s.w;G.an++;G.marks.push({t:G.aa,g:'aa',bad:1});log('Auto attack perdido',Math.round(G.aa-t)+' ms antes','var(--bad)');G.aa=t+T;m+=' <b style="color:var(--bad)">Perto demais do auto attack: ele se perdeu, e o próximo sai 2 s depois da magia.</b>'}}
+  // toda magia de ataque reinicia o tempo: o próximo auto attack sai 2 s depois dela (regra passada por jogador, sem fonte oficial).
+  // Nos 0,5 s antes dele, isso custa quase um auto attack inteiro
+  const w=G.aa-t;if(w<RED&&G.aa<G.len){G.lost++;G.sk=0;G.dirty=1;const k=G.tk[Math.min(G.turns-1,(G.aa+.01)/T|0)];k.cut=s.w;G.marks.push({t:G.aa,g:'aa',bad:1});log('Auto attack atrasado',Math.round(w)+' ms antes','var(--bad)');m+=' <b style="color:var(--bad)">O auto attack ia sair agora e só vai sair 2 s depois desta magia.</b>'}G.aa=t+T}
  if(s.h&&st.v=='em')m+=harmony(s,t);
  if(fo>0)m+=(s.g=='atk'?'':'.')+(cedo?` <b style="color:var(--warn)">Saiu no lugar de ${s1.w}, que ainda ia recarregar por ${Math.ceil(fo)} ms.</b>`:` Saiu no lugar de ${s1.w}, em recarga.`);
  note(m);say={w:s.g=='item'?'Aaaah...':s.w,t:now()};boom(s,wt);
@@ -550,7 +553,7 @@ function usar(id,s,t,flash,tag){
   if(s.ka){for(const i in S){const q=S[i];if(q.g!='x'&&q.g!='item'&&!q.rune){delete G.own[q.n];if(q.s)delete G.grp[q.s]}}log('Kooldown-Aid','recargas zeradas','#e0c060');note('<b>Kooldown-Aid</b>: a recarga de todas as magias zerou. Refaça o combo.')}
   else{const[k,v]=s.fd,q=v>1?v:Math.ceil((k=='h'?G.mh:G.mm)*v);gain(k=='h'?q:0,k=='m'?q:0,1);log(s.n,'usou','#e0c060');note(`<b>${s.n}</b>: ${v>1?N0(v):v==1?'toda a':v*100+'% da'} ${k=='h'?'vida':'mana'}.`)}
   boom(s)}
- play(S['ultimate-health-potion'].o,.4);flash('hit');G.marks.push({t,g:'x',late:0,n1:1,to:t})}
+ play(S['ultimate-health-potion'].o,.4,0,'item');flash('hit');G.marks.push({t,g:'x',late:0,n1:1,to:t})}
 // colar ou anel novo tira a proteção da peça do set que estava no lugar
 function semSlot(){const c=CH(),v=st.v;if(!MD.pc)return;const inv={};for(const k in c.st||{}){if(G.eq[k]||G.vz?.[k])continue;const e=itemOf(k,c.st[k],v);if(e)for(const x in e[7])inv[x]=(inv[x]||1)*(1-e[7][x]/100)}G.def.pr={};for(const x in inv)G.def.pr[x]=1-inv[x]}
 function carga(v,el){const av=avOn();if(av)v=Math.round(v*(1-av.st*.05));for(const k in G.eq){const e=G.eq[k],s=S[e.i],p=s.pr[el];if(!p||v<=0)continue;if(p<0){v=Math.round(v*(1-p));continue}
@@ -574,7 +577,7 @@ let hs=0;
 const CRK=[.1,.5];
 function hurt(v,el,nm,k){if(G.dead)return;const d=G.def;if(el=='physical')v=(v-d.ar*U(.475,.95))*(1-(d.pr?d.pr.physical||0:d.pf));else if(el!='life'&&el!='mana')v*=1-(d.pr?d.pr[el]||0:d.pe);v*=1-(d.gr[el]||0);v=carga(Math.max(0,Math.round(v)),el);
  if(v<=0){fx.push({x:0,y:0,f:'dust',t:now()});return}
- fx.push({x:0,y:0,f:HF[el],t:now()});if(now()-hs>220){hs=now();play(el=='physical'?1:9,.3)}
+ fx.push({x:0,y:0,f:HF[el],t:now()});if(now()-hs>220){hs=now();play(el=='physical'?1:9,.3,0,'mob')}
  if(el=='mana'){v=Math.min(v,G.mp);G.mp-=v;if(v){pop(v,'#7aa8ff',0,0);chip('x',v)}return}
  G.took+=v;if(G.sh>0){const a=Math.min(v,G.sh,G.mp);G.sh-=a;G.mp-=a;v-=a;if(a)pop(a,'#7aa8ff',0,0,-14);if(G.sh<=0||G.mp<=0){G.sh=0;log('Magic Shield quebrou','','var(--bad)')}}
  if(v>0){const o=[[-.45,.1],[.15,-.2],[-.15,.45],[.4,.25]][G.pn++%4];if(k)fx.push({x:0,y:-.55,f:'critical-hit',t:now()});pop(v,'#ff4d4d',o[0],o[1]);if(k)txt.at(-1).b=1;chip('d',v);G.hitT=now();G.hitV=Math.min(1,.35+v/G.mh*3);G.hp-=v;if(k||v>G.mh*.25)log(`${k?'Crítico: ':''}${nm} de ${G.cr.n}`,'−'+N0(v),'var(--bad)');if(G.hp<=0&&!G.dead){G.hp=0;G.dead=nm}}}
@@ -588,7 +591,7 @@ function mob(t){
  if(G.hp<G.mh*.3)delete G.tk[Math.min(G.turns-1,t/T|0)].vid;
  if(G.dead){const n=Math.min(G.turns,(t/T|0)+1);G.turns=n;G.tk.length=n;G.id=ideal(G.cx,n);log('Você morreu','turno '+n,'var(--bad)');die(n)}}
 // como no jogo: o char some, fica o corpo com sangue no chão por uns segundos e só depois sai do mapa
-let KO=0;function die(n){KO=1;G.die=performance.now();G.dt=n;G.q=[];mis=[];say=null;for(const[x,y,d]of[[0,0,0],[.2,.15,140],[-.15,.1,280]])fx.push({x,y,f:'blood',t:now()+d});play(1,.6);note(`Você morreu no turno ${n}.`)}
+let KO=0;function die(n){KO=1;G.die=performance.now();G.dt=n;G.q=[];mis=[];say=null;for(const[x,y,d]of[[0,0,0],[.2,.15,140],[-.15,.1,280]])fx.push({x,y,f:'blood',t:now()+d});play(1,.6,0,'mob');note(`Você morreu no turno ${n}.`)}
 // Monk: builder junta 1 ponto (até 5), spender gasta todos; Virtue of Harmony devolve 1
 function harmony(s,t){
  const a=G.har;
@@ -663,12 +666,12 @@ function result(g){
  if(g.dead)tip=`Você morreu no turno ${g.turns} com ${g.dead} de ${g.cr.n}. ${g.nom>2?'Faltou mana várias vezes: beba poção de mana antes de zerar.':g.healed<g.took*.4?'Cure antes: a cura e a poção saem junto com o ataque, sem atrapalhar.':'O dano foi maior do que você consegue curar. Tente menos criaturas ou uma mais fraca.'}`;
  else if(g.nom>4)tip=`Você ficou sem mana ${g.nom} vezes. Encaixe a poção de mana quando passar da metade.`;
  else if(!g.late.length)tip='Nenhum ataque saiu. Clique na página antes de usar as teclas.';
- else if(g.lost>=3)tip=`Você perdeu ${g.lost} auto attacks soltando ataque menos de 0,5 s antes deles. Solte a magia logo depois do som do auto attack.`;
+ else if(g.lost>=3)tip=`Você atrasou ${g.lost} auto attacks soltando ataque menos de 0,5 s antes deles. Solte a magia logo depois do auto attack.`;
  else if(by.atk<90)tip=`Seu ataque demora em média ${r.avg??'?'} ms para sair depois de liberar. Cada atraso empurra os próximos.`;
  else if(by.har<80)tip=g.spent.length?`Você gastou harmonia com ${r.L.find(l=>l.k=='har').x} pontos em média. Junte os 5 antes de usar as magias que gastam: o bônus dobra a cada ponto.`:'Você não gastou a harmonia. Com a barra cheia, solte uma magia que gasta, como exori mas nia.';
  else if(by.heal<85)tip='O ataque está bom. Agora falta encaixar a cura em todo turno: ela não atrapalha o auto attack.';
  else if(by.item<85)tip='Ataque e cura em dia. A poção é livre para sair junto com a magia, use uma por turno.';
- else if(r.nota<95)tip='Quase perfeito. O que falta agora é apertar um pouco mais perto do auto attack.';
+ else if(r.nota<95)tip='Quase perfeito. O que falta agora é apertar mais perto de quando o auto attack sai.';
  else tip=g.mo?'Você segurou a vida e não perdeu dano. Tente mais criaturas ou uma mais forte.':st.m=='c'?'Combo limpo. Tente a duração mais longa.':'Combo limpo. Suba para o próximo tipo de treino.';
  const P=points(r,g),old=bestP(st.v),rec=!old||P.p>old.p,e=$('res');e.hidden=false;
  e.innerHTML=`<div class="res"><div class="gr" aria-label="Nota ${r.gr}">${r.gr}</div><div><h2>${g.dead?`Morte no turno ${g.turns} de ${g.tt}. `:''}${N0(P.p)} pontos com ${VN[st.v]}${rec&&old&&!VIS()?`, recorde (antes ${N0(old.p)})`:''}</h2><p style="margin-top:6px;color:var(--ink2)">${tip}</p></div></div>
@@ -732,7 +735,7 @@ const quando=t=>{const d=new Date(t),h=d.toLocaleTimeString('pt-BR',{hour:'2-dig
 let CB=null;const BT=800,atraso=()=>{const d=st.dl;$('pgn').textContent=(st.pg?`Cada aperto chega ${st.pg} ms depois, como no jogo. `:'')+(d?`Seu atraso medido: ${d[0]<0?`${-d[0]} ms adiantado`:d[0]+' ms'}, com variação de ${d[1]} ms.`:st.pg?'':'Use o número que o Tibia mostra para você.')};
 function calX(m){CB=null;$('clt').className='clt';$('clt').firstChild.style.width=0;$('cal').textContent='Medir meu atraso';$('clb').hidden=!m;$('clt').hidden=true;if(m)$('cln').textContent=m;atraso()}
 function cal(){if(G)return;if(CB)return calX();audio();$('cal').blur();CB={t0:performance.now()+BT*2,n:-1,h:{}};$('clb').hidden=$('clt').hidden=false;$('cal').textContent='Cancelar';$('cln').textContent='Aperte uma tecla do seu combo junto com cada batida.';requestAnimationFrame(batida)}
-function batida(){if(!CB)return;const t=performance.now()-CB.t0,k=Math.floor(t/BT);if(k>CB.n&&k>=0){CB.n=k;if(k<12){beep(k<2?520:780,.09,.16);if(k>1)$('cln').textContent=`Aperte junto com a batida: ${k-1} de 10.`}}
+function batida(){if(!CB)return;const t=performance.now()-CB.t0,k=Math.floor(t/BT);if(k>CB.n&&k>=0){CB.n=k;if(k<12){beep(k<2?520:780,.09,.16,'c');if(k>1)$('cln').textContent=`Aperte junto com a batida: ${k-1} de 10.`}}
  $('clt').firstChild.style.width=((t/BT%1+1)%1*100)+'%';$('clt').className='clt'+(k>=0&&t-k*BT<120?' on':'');
  if(t>BT*11.6){const L=Object.values(CB.h).sort((a,b)=>a-b),md=a=>a[a.length>>1];if(L.length<6)return calX('Peguei poucos apertos. Tente de novo, um por batida.');const d=md(L),v=md(L.map(x=>Math.abs(x-d)).sort((a,b)=>a-b));st.dl=[Math.round(d),Math.round(v)];save();return calX(v>45?'Medido, mas os apertos variaram bastante. Vale repetir.':'Medido. Junta teclado, tela e a sua reação.')}
  requestAnimationFrame(batida)}
@@ -741,7 +744,7 @@ $('cal').onclick=cal;
 function recargas(){const v=st.v,L=VS[v].map(i=>S[i]).filter(s=>s.g!='x'),o=$('rgr').querySelector('details')?.open,sg={},f=x=>x>=3600?nf(x/3600,1)+' h':x>=60&&x%60==0?x/60+' min':nf(x,1)+' s';
  for(const s of L)if(s.s)(sg[s.s]=sg[s.s]||[]).push(s);
  const T1={atk:['Ataque','Magia ou runa de ataque trava todas as outras de ataque. É o grupo que decide se o turno se perde.'],heal:['Cura','Sai junto com ataque, suporte e poção.'],sup:['Suporte','Sai junto com ataque, cura e poção.'],item:['Poção','Fora dos três grupos do Tibia. Aqui ela trava outra poção ou runa por 1 s.']};
- $('rgr').innerHTML=`<h3>O que divide recarga</h3><p class="fine" style="margin-top:4px">Cada magia tem a recarga dela e a do grupo. Grupos diferentes não se atrapalham: ataque, cura, suporte e poção cabem no mesmo turno.</p><ul class="per"><li><b>Auto attack</b><b>2 s</b><small>Não entra em grupo nenhum. Magia de ataque nos 0,5 s antes dele faz ele se perder, e o próximo sai 2 s depois da magia. Cura, suporte e poção não cortam. Regra passada por jogador: o Tibia.com não publica.</small></li>${Object.entries(T1).map(([g,[n,d]])=>{const q=L.filter(s=>s.g==g),c={};q.forEach(s=>c[s.gc]=(c[s.gc]||0)+1);return`<li><b style="color:${GC[g]}">${n}</b><b>${Object.keys(c).map(x=>x+' s').join(' ou ')}</b><small>${d}</small></li>`}).join('')}${Object.entries(sg).map(([n,q])=>`<li><b>${n}</b><b>${[...new Set(q.map(s=>f(s.sc)))].join(' ou ')}</b><small>Grupo secundário, além do principal: ${q.map(s=>s.w).join(', ')}.</small></li>`).join('')}</ul>
+ $('rgr').innerHTML=`<h3>O que divide recarga</h3><p class="fine" style="margin-top:4px">Cada magia tem a recarga dela e a do grupo. Grupos diferentes não se atrapalham: ataque, cura, suporte e poção cabem no mesmo turno.</p><ul class="per"><li><b>Auto attack</b><b>2 s</b><small>Não entra em grupo nenhum. Toda magia ou runa de ataque reinicia o tempo dele: o próximo sai 2 s depois dela. Por isso, solte logo depois do auto attack. Cura, suporte e poção não mudam nada. Regra passada por jogador: o Tibia.com não publica.</small></li>${Object.entries(T1).map(([g,[n,d]])=>{const q=L.filter(s=>s.g==g),c={};q.forEach(s=>c[s.gc]=(c[s.gc]||0)+1);return`<li><b style="color:${GC[g]}">${n}</b><b>${Object.keys(c).map(x=>x+' s').join(' ou ')}</b><small>${d}</small></li>`}).join('')}${Object.entries(sg).map(([n,q])=>`<li><b>${n}</b><b>${[...new Set(q.map(s=>f(s.sc)))].join(' ou ')}</b><small>Grupo secundário, além do principal: ${q.map(s=>s.w).join(', ')}.</small></li>`).join('')}</ul>
  <details class="xtr"${o?' open':''}><summary>Recarga de cada magia de ${VN[v]} (${L.length})</summary>${Object.entries(T1).map(([g,[n]])=>`<table class="rct"><thead><tr><th style="color:${GC[g]}">${n}</th><th>Própria</th><th>Grupo</th><th>Secundário</th></tr></thead><tbody>${L.filter(s=>s.g==g).map(s=>`<tr><td>${s.w}${s.w!=s.n?`<small>${s.n}</small>`:''}</td><td>${f(s.cd)}</td><td>${f(s.gc)}</td><td>${s.s?`${f(s.sc)}<small>${s.s}</small>`:''}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`}
 // ---- ligado ao char: Roda salva, queda de nota, faixa de level e fases
 let TAB='t';
@@ -784,7 +787,7 @@ function paint(){
  seg('mode',MODES,'m');seg('kb',[['s','Uma por tecla'],['m','Multi-action'],...(st.imp[st.v]?[['i',st.imp[st.v].n]]:[])],'b');seg('dur',[[30,'30 s'],[60,'60 s'],[120,'2 min']],'d');seg('rts',[['a','Automática'],[.7,'70%'],[.85,'85%'],[1,'100%']],'rt');seg('pgs',[[0,'Sem'],[50,'50'],[100,'100'],[150,'150'],[200,'200 ms']],'pg');atraso();seg('gds',[['a','Sempre'],['f','Some se acertar'],['n','Sem']],'gd');seg('nbs',[[1,'1'],[3,'3'],[6,'6'],[8,'8']],'nb');
  if(!$('alv').options.length){$('alv').add(new Option('Boneco de treino (não bate)',''));for(const[n,a,b]of[['Até 2.000 de vida',0,2e3],['De 2.000 a 5.000 de vida',2e3,5e3],['De 5.000 a 10.000 de vida',5e3,1e4],['Mais de 10.000 de vida',1e4,1e9]]){const g=document.createElement('optgroup');g.label=n;for(const c of CRO)if(c.hp>=a&&c.hp<b)g.append(new Option(`${c.n} (${c.hp.toLocaleString('pt-BR')} de vida${c.k?', dá crítico':''})`,c.n));$('alv').add(g)}$('alv').onchange=e=>{st.cr=e.target.value;save();$('res').hidden=true;paint();hello()};$('lvl').onchange=e=>{const c=CH();c.lv=Math.max(8,Math.min(5000,+e.target.value||8));c.me=1;save();paint()}}
  imSeg('imp2',paint);$('imr').textContent=imTx();$('alv').value=st.cr;$('lvl').value=CH().lv;{const[a,b]=life(),c=CH();$('rsi').textContent=[MD.n?`Roda com ${MD.n} pontos`:'',MD.pc?`set com ${MD.pc} ${MD.pc>1?'peças':'peça'}`:''].filter(Boolean).join(', ').replace(/^./,x=>x.toUpperCase());const vq=vcur();$('chs').value=vq?vq.id:'';$('trc').hidden=!!vq;$('lvt').textContent=`${VN[st.v]}, level ${c.lv}${vq?', verificado':''}. Vida ${N0(a)}, mana ${N0(b)}`;outfit($('cc'),st.v,0);const nm=(id,v)=>[...$(id).children].find(x=>x.ariaPressed=='true')?.textContent||'';$('mres').textContent=`Velocidade ${nm('rts').toLowerCase()}, dica ${nm('gds').toLowerCase()}, ${nm('kb').toLowerCase()}`;const B=bestP(st.v);$('meu').innerHTML=(B?`<span>Seu melhor com ${VN[st.v]}<br><b>${B.g}, ${N0(B.p)} pontos</b></span>`:`<span>Você ainda não treinou com ${VN[st.v]}.</span>`)+'<button id="vrk">Ver recordes</button>';$('vrk').onclick=()=>{if(!G)view('g')}}$('mdb').hidden=!!st.cr;
- $('snd').ariaPressed=st.snd;$('vh').hidden=$('har').hidden=st.v!='em';$('vh').ariaPressed=!!st.vh;harbar();
+ somBt();$('vh').hidden=$('har').hidden=st.v!='em';$('vh').ariaPressed=!!st.vh;harbar();
  els=keys().map((k,i)=>{const b=document.createElement('button');b.className='k';b.innerHTML='<i><kbd></kbd><canvas></canvas><u></u><s></s><q></q></i><small></small>';b.querySelector('kbd').textContent=k.k.replace('Dead','´ ~');b.onpointerdown=e=>{e.preventDefault();press(i)};b._id='';if(k.a.length>1){const m=document.createElement('em');k.a.forEach(id=>{const w=document.createElement('span'),c=document.createElement('canvas');icon(c,id);w._id=id;w.append(c,document.createElement('b'));m.append(w)});b.querySelector('i').after(m)}return b});
  $('bar').replaceChildren(...els);bar(0);
 }
@@ -889,7 +892,7 @@ function time(t){
   if(s&&s[0]<=c){const a=Math.max(t0,s[0]),b=Math.min(t0+T,s[0]+s[1]);if(b>a){x.globalAlpha=.16;x.fillStyle=GC[g];x.fillRect(at(a),y,at(b)-at(a),rh);x.globalAlpha=1}}
   if(g=='atk'){x.save();x.beginPath();x.rect(lx,y,pw,rh);x.clip();const zr=at(za-RED),zw=RED/T*pw;x.beginPath();x.rect(zr,y,zw,rh);x.clip();x.fillStyle='#e8707026';x.fillRect(zr,y,zw,rh);x.strokeStyle='#e8707040';x.lineWidth=4;for(let k=zr-rh;k<w;k+=14){x.beginPath();x.moveTo(k,y+rh);x.lineTo(k+rh,y);x.stroke()}x.restore()}
   x.fillStyle=TH.l;x.fillRect(8,Math.round(y+rh),w-16,1);x.textAlign='left';x.font=F(m?13:14);x.fillStyle=GC[g];x.beginPath();x.arc(m?14:22,y+rh/2,4,0,7);x.fill();x.fillStyle=TH.b;x.fillText(GN[g],m?24:34,y+rh/2+5);const k=s?s[0]+s[1]-c:0;if(k>0){x.textAlign='right';x.fillStyle=TH.a;x.fillText((k/1e3).toFixed(1).replace('.',','),lx-10,y+rh/2+5)}});
- for(const[u,k]of va){const X=at(u),R=X>w-rx-(m?80:130);x.fillStyle=k?'#e87070':TH.r;x.fillRect(Math.round(X),ty-6,k?2:1,h-ty-4);x.font=F(13,500);x.fillStyle=k?'#e87070':TH.b;x.textAlign=R?'right':'left';x.fillText(k?(m?'auto perdido':'auto attack perdido'):'auto attack',R?Math.min(w-8,X+rx-8):X,17)}
+ for(const[u,k]of va){const X=at(u),R=X>w-rx-(m?80:130);x.fillStyle=k?'#e87070':TH.r;x.fillRect(Math.round(X),ty-6,k?2:1,h-ty-4);x.font=F(13,500);x.fillStyle=k?'#e87070':TH.b;x.textAlign=R?'right':'left';x.fillText(k?(m?'auto atrasado':'auto attack atrasado'):'auto attack',R?Math.min(w-8,X+rx-8):X,17)}
  if(G&&t>=0){for(const e of G.marks){const i=ROW.indexOf(e.g);if(i<0||e.t<t0-T)continue;let u=e.t,old=0;if(u<t0){u+=T;old=1;if(u<=t)continue}
    const X=at(u),y=ty+rh*i,H=Math.min(30,rh-8),cl=e.bad?'#e87070':e.n1?TH.b:e.late<=150?'#5dba78':e.late<=400?'#e0c060':'#e87070';x.globalAlpha=old?.28:1;
    if(e.bad){x.strokeStyle=cl;x.lineWidth=2;x.strokeRect(X-2.5,y+(rh-H)/2,5,H)}else{x.fillStyle=cl;x.beginPath();x.roundRect(X-3,y+(rh-H)/2,6,H,2);x.fill()}
@@ -899,18 +902,19 @@ function time(t){
 }
 // auto attack como no jogo: espada, machado, clava e punho acertam na hora; flecha, virote e magia de varinha voam até o alvo
 function auto(n){const w=weap();let d=0,f='blood';
- if(st.v=='rp'){const a=(AM.find(a=>a[0]==CH().am)||AM[0])[0],m=a.toLowerCase().replace(/ /g,'-'),x=/Bolt/.test(a);d=fly(m);play(x?14:13,.6);play(a=='Diamond Arrow'?19:/Burst|storm/.test(a)?18:x?7:6,.5,d);
+ if(st.v=='rp'){const a=(AM.find(a=>a[0]==CH().am)||AM[0])[0],m=a.toLowerCase().replace(/ /g,'-'),x=/Bolt/.test(a);d=fly(m);play(x?14:13,.6,0,'aa');play(a=='Diamond Arrow'?19:/Burst|storm/.test(a)?18:x?7:6,.5,d,'aa');
   const el=/Fire|Flaming/.test(a)?'flame':/Frost|Shiver/.test(a)?'ice-explosion':/Terra|Earth/.test(a)?'carnivorous-plant':/Thunder|Flash|Diamond/.test(a)?'blue-electricity':/Burst/.test(a)?'explosion':'blood';autoShape(el,n+d)}
- else if(mage(st.v)){d=fly(EM[w[3]]||'energy');play(st.v=='ed'?16:17,.5);play(9,.4,d);autoShape(EF[w[3]]||'blue-electricity',n+d)}
- else{play(st.v=='em'?1:{s:3,c:4,a:5}[w[3]]||3,.75);fx.push({x:TX,y:0,f:FXR['atk-'+w[3]]?'atk-'+w[3]:st.v=='em'?'atk-f':'atk-s',t:n});autoShape('blood',n+200)}
+ else if(mage(st.v)){d=fly(EM[w[3]]||'energy');play(st.v=='ed'?16:17,.5,0,'aa');play(9,.4,d,'aa');autoShape(EF[w[3]]||'blue-electricity',n+d)}
+ else{play(st.v=='em'?1:{s:3,c:4,a:5}[w[3]]||3,.75,0,'aa');fx.push({x:TX,y:0,f:FXR['atk-'+w[3]]?'atk-'+w[3]:st.v=='em'?'atk-f':'atk-s',t:n});autoShape('blood',n+200)}
  deal('aa',null,0,0,mage(st.v)||st.v=='rp'?d:160)}
 function autoShape(f,t){const a=st.v=='rp'&&(AM.find(a=>a[0]==CH().am)||[])[2];shape({z:a?'t'+a:'t',f},(x,y)=>fx.push({x,y,f,t}))}
+function autos(t){while(G.aa<=t&&G.aa<G.len){G.an++;G.tk[Math.min(G.turns-1,(G.aa+.01)/T|0)].aa=1;G.marks.push({t:G.aa,g:'aa'});G.aa+=T;auto(now());const p=OT.transcendence[CH().tr]||0;if(p&&!avOn()&&Math.random()*100<p)avatar(3,7000,0)}}
 function tick(){
  const n=now();let t=0;
  if(G&&G.die){t=(G.dt-1)*T;if(performance.now()-G.die>2800)stop(true)}
  else if(G){t=n-G.t0;
   if(t>=0){if(G.c){G.c=0;beep(780,.3,.16)}
-   while(G.aa<=t&&G.aa<G.len){const i=G.an++;if(i<G.tk.length)G.tk[i].aa=1;G.marks.push({t:G.aa,g:'aa'});G.aa+=T;auto(n);const p=OT.transcendence[CH().tr]||0;if(p&&!avOn()&&Math.random()*100<p)avatar(3,7000,0)}
+   autos(t);
    $('ht').textContent=Math.min(G.turns,(t/T|0)+1);$('hd').textContent=Math.round(G.tot/Math.min(G.turns,(t/T|0)+1)).toLocaleString('pt-BR');$('hs').textContent=Math.max(0,Math.ceil((G.len-t)/1e3))+' s';
    vira(G,t);$('htp').textContent=perd(G).length;
    if((t/T|0)>G.tn){const k=G.tk[G.tn];if(st.rt=='a'&&G.tn){if(k&&k.aa&&k.atk&&!G.dirty){if(++G.cl>=3&&RT<1){G.cl=0;rate(Math.min(1,+(RT+.05).toFixed(2)));beep(880,.12,.08)}}else{G.cl=0;if(RT>.6)rate(+(RT-.05).toFixed(2))}t=now()-G.t0}G.dirty=0;G.tn=t/T|0}
@@ -1096,7 +1100,15 @@ let last=null;
 addEventListener('pagehide',()=>{if(last&&Date.now()-last.t<1500){st.rl=last.k;save()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G)stop(false);if(CB)calX()}});
 $('go').onclick=start;$('stop').onclick=()=>stop(false);
-$('snd').onclick=()=>{st.snd=!st.snd;$('snd').ariaPressed=st.snd;save()};$('vh').onclick=()=>{if(G)return;st.vh=!st.vh;save();paint()};
+$('snd').onclick=()=>{const e=$('som');e.hidden=!e.hidden;somUI();$('snd').blur()};
+// som: volume geral e cada tipo ligado ou desligado
+function somBt(){$('snd').textContent=st.snd&&vol()>0?'Som':'Sem som';$('snd').setAttribute('aria-expanded',!$('som').hidden)}
+function somUI(){somBt();const e=$('som');if(e.hidden)return;const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e},S=st.som=st.som||{},fim=()=>{save();volume();somUI()},bt=(n,on,f)=>{const b=el('button',n);b.type='button';if(on!=null)b.ariaPressed=!!on;b.onclick=()=>{f();fim()};return b};
+ const l=el('label'),r=el('input'),o=el('b',vol()+'%');r.type='range';r.min=0;r.max=100;r.step=5;r.value=vol();r.id='somv';r.oninput=()=>{S.v=+r.value;st.snd=true;o.textContent=S.v+'%';volume();somBt();save();e.querySelector('.sl').ariaPressed=false};r.onchange=()=>r.blur();l.append(el('span','Volume'),r,o);
+ const c=el('div');c.className='chips';for(const k in SOM)c.append(bt(SOM[k],S[k]!==0,()=>{S[k]=S[k]===0?1:0}));
+ const q=el('div');q.className='row';const s=bt('Sem som',!st.snd,()=>{st.snd=!st.snd;if(!st.snd&&ac)quiet()});s.className='sl';const f=bt('Fechar',null,()=>{e.hidden=true});f.style.marginLeft='auto';
+ q.append(bt('Só auto attack e magias',null,()=>{st.snd=true;for(const k in SOM)S[k]=k=='aa'||k=='atk'?1:0}),bt('Ligar tudo',null,()=>{st.snd=true;for(const k in SOM)S[k]=1}),s,f);e.replaceChildren(l,c,q)}
+$('vh').onclick=()=>{if(G)return;st.vh=!st.vh;save();paint()};
 // abas: uma parte por vez na tela
 // visual do site: tema, visitante ou com conta, e a página Caçar
 var TH;const tema=()=>{const c=getComputedStyle(document.documentElement),g=n=>c.getPropertyValue(n).trim();TH={a:g('--ink'),b:g('--ink-2'),l:g('--line'),r:g('--line-strong'),s:g('--surface-sunken')}};tema();
@@ -1123,8 +1135,8 @@ $('rst').onclick=()=>{if(st.b=='i')st.keys[kid()]=JSON.parse(st.imp[st.v].o);els
 // tutorial: 8 passos com destaque e balão, como o do perfil e o do planner. Não muda nada do que a pessoa já ajustou
 let TU=null;
 const cx=i=>()=>$(i).closest('#start>div'),PASSOS=[
-{e:()=>document.querySelector('.stage'),t:'Um turno dura 2 segundos',x:'Seu char dá um auto attack a cada 2 segundos. O treino é encaixar as suas magias entre um e outro, sem perder nenhum.'},
-{e:()=>$('tl').parentNode,t:'Quando soltar cada magia',x:'No treino, uma linha branca corre por aqui. A faixa colorida é a recarga. <b>Na área vermelha, não solte magia de ataque</b>, porque você perde o auto attack. Cura, suporte e poção podem.'},
+{e:()=>document.querySelector('.stage'),t:'Um turno dura 2 segundos',x:'O auto attack sai a cada 2 segundos, e cada magia de ataque reinicia essa contagem. O treino é soltar a magia logo depois do auto attack.'},
+{e:()=>$('tl').parentNode,t:'Quando soltar cada magia',x:'No treino, uma linha branca corre por aqui. A faixa colorida é a recarga. <b>Na área vermelha, não solte magia de ataque</b>: o auto attack está para sair e iria para 2 s depois dela. Cura, suporte e poção podem.'},
 {e:()=>$('bar'),t:'Suas teclas',x:'Use o teclado ou toque nos botões. Durante o treino, a próxima tecla fica com a borda verde.',f:'Experimente: aperte uma destas teclas.'},
 {e:()=>VIS()?$('trc'):document.querySelector('.chr'),t:()=>VIS()?'Sua vocação e seu level':'Seu char',x:()=>VIS()?'Escolha os dois aqui. Com conta, você treina com o seu char verificado.':'Escolha um char verificado e o level vem junto. A skill também vem, quando ele aparece no ranking do Tibia.'},
 {e:cx('alv'),t:'Quem você vai enfrentar',x:'O boneco só apanha. <b>As criaturas batem e podem te matar</b>, então cure também. Logo abaixo você escolhe quantas cercam você.'},
